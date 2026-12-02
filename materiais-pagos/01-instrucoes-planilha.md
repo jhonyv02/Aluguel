@@ -1,0 +1,2 @@
+# Planilha de lucro por reserva
+Importe o CSV com separador ponto e vírgula no Excel ou Google Sheets. Substitua a linha de exemplo pelos seus dados, registre o valor bruto recebido e cada custo referente à reserva. Copie as fórmulas para as novas linhas. O lucro estimado não substitui a contabilidade: acrescente tributos e custos fixos rateados em outras despesas quando aplicáveis. Evite registrar taxas duas vezes. Preencha pelo menos uma noite.
