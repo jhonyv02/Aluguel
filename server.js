@@ -9,8 +9,11 @@ import {buildOrder,FILES} from './server/catalog.js';
 const root=path.dirname(fileURLToPath(import.meta.url)),dist=path.join(root,'dist'),env=process.env;
 const materials=path.resolve(env.MATERIALS_DIR||path.join(root,'materiais-pagos'));
 const live=env.MP_MODE==='production';
-const configured=()=>['production','test'].includes(env.MP_MODE)&&['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'].every(k=>Boolean(env[k]));
-const materialReady=()=>Object.values(FILES).flat().every(f=>existsSync(path.join(materials,f)));
+const requiredEnv=['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'];
+const missingEnv=()=>requiredEnv.filter(k=>!String(env[k]||'').trim());
+const configured=()=>['production','test'].includes(env.MP_MODE)&&missingEnv().length===0;
+const missingMaterials=()=>Object.values(FILES).flat().filter(f=>!existsSync(path.join(materials,f)));
+const materialReady=()=>missingMaterials().length===0;
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const equal=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y);};
 const site=()=>{const u=new URL(env.SITE_URL);if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.hash)throw Error('SITE_URL deve ser origem HTTPS');return u.origin;};
@@ -41,10 +44,27 @@ const validId=id=>/^[a-f0-9-]{36}$/.test(id),parseItems=v=>typeof v==='string'?J
 const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function page(title,body){return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(title)+'</title><style>body{font:16px system-ui;background:#073b36;color:#fff;margin:0;padding:24px}main{max-width:720px;margin:30px auto;background:#092e2a;padding:24px;border-radius:16px}a{color:#ffdd87}li{margin:12px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #35625d}</style><main><h1>'+escape(title)+'</h1>'+body+'</main></html>';}
-app.get('/api/health',async(req,res)=>{try{const ready=configured();if(ready){await db();await collectorId();}res.json({ok:true,checkoutReady:ready&&env.SALES_ENABLED==='true'&&materialReady(),mode:env.MP_MODE||'not-configured',accountVerified:ready});}catch{res.status(503).json({ok:false});}});
+app.get('/api/health',async(req,res)=>{
+ const configReady=configured(),salesEnabled=env.SALES_ENABLED==='true',materialsReady=materialReady();
+ const checks={configuration:configReady,database:false,mercadoPago:false,materials:materialsReady,salesEnabled};
+ if(configReady){
+  try{site();}catch{checks.configuration=false;}
+  if(checks.configuration){
+   const results=await Promise.allSettled([db(),collectorId()]);
+   checks.database=results[0].status==='fulfilled';checks.mercadoPago=results[1].status==='fulfilled';
+   if(!checks.database)console.error('Diagnóstico MySQL:',results[0].reason?.code||'erro de conexão');
+   if(!checks.mercadoPago)console.error('Diagnóstico Mercado Pago: conta não validada');
+  }
+ }
+ const checkoutReady=Object.values(checks).every(Boolean);
+ res.json({ok:true,checkoutReady,mode:['production','test'].includes(env.MP_MODE)?env.MP_MODE:'not-configured',accountVerified:checks.mercadoPago,checks});
+});
 let attempts=0,windowStart=Date.now();
 app.post('/api/checkout',async(req,res)=>{try{
- if(!configured()||env.SALES_ENABLED!=='true'||!materialReady())return res.status(503).json({error:'Pagamento ainda não habilitado'});
+ if(!configured()||env.SALES_ENABLED!=='true'||!materialReady()){
+ console.warn('Checkout indisponível:',JSON.stringify({missingEnv:missingEnv(),validMode:['production','test'].includes(env.MP_MODE),salesEnabled:env.SALES_ENABLED==='true',missingMaterials:missingMaterials()}));
+ return res.status(503).json({error:'O pagamento está temporariamente indisponível. Nenhuma cobrança foi criada.',code:'CHECKOUT_NOT_READY'});
+ }
  if(req.get('origin')!==site()||!req.is('application/json'))return res.status(403).json({error:'Origem inválida'});
  if(Date.now()-windowStart>60000){attempts=0;windowStart=Date.now();}if(++attempts>120)return res.status(429).json({error:'Tente novamente em instantes'});
  let order;try{order=buildOrder(req.body?.bumpIds??[]);}catch{return res.status(400).json({error:'Adicionais inválidos'});}
