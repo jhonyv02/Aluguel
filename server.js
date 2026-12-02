@@ -3,7 +3,7 @@ import express from 'express';
 import mysql from 'mysql2/promise';
 import {randomUUID,randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir,writeFile,rename,unlink} from 'node:fs/promises';
+import {installMembers} from './server/members.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildOrder,FILES} from './server/catalog.js';
@@ -24,13 +24,12 @@ const env=Object.freeze({
  PORT:process.env.PORT,
  MATERIALS_DIR:process.env.MATERIALS_DIR
 });
-const materials=path.resolve(env.MATERIALS_DIR||path.join(root,'materiais-pagos'));
 const live=env.MP_MODE==='production';
 const requiredEnv=['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'];
 const missingEnv=()=>requiredEnv.filter(k=>!String(env[k]||'').trim());
 const configured=()=>['production','test'].includes(env.MP_MODE)&&missingEnv().length===0;
-const missingMaterials=()=>Object.values(FILES).flat().filter(f=>!existsSync(path.join(materials,f)));
-const materialReady=()=>missingMaterials().length===0;
+const missingMaterials=async()=>await members.missing();
+const materialReady=async()=> (await missingMaterials()).length===0;
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const equal=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y);};
 const site=()=>{const u=new URL(env.SITE_URL);if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.hash)throw Error('SITE_URL deve ser origem HTTPS');return u.origin;};
@@ -53,7 +52,7 @@ async function collectorId(){
  })().catch(e=>{collectorPromise=undefined;throw e;});
  return collectorPromise;
 }
-const app=express();app.disable('x-powered-by');app.use(express.json({limit:'16kb'}));
+const app=express();app.disable('x-powered-by');app.use(express.json({limit:'16kb'}));app.use(express.urlencoded({extended:false,limit:'8kb'}));
 app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');next();});
 app.use(['/api','/pedido','/admin'],(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 const validId=id=>/^[a-f0-9-]{36}$/.test(id),parseItems=v=>typeof v==='string'?JSON.parse(v):v;
@@ -61,13 +60,13 @@ const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function page(title,body){return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(title)+'</title><style>body{font:16px system-ui;background:#073b36;color:#fff;margin:0;padding:24px}main{max-width:720px;margin:30px auto;background:#092e2a;padding:24px;border-radius:16px}a{color:#ffdd87}li{margin:12px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #35625d}</style><main><h1>'+escape(title)+'</h1>'+body+'</main></html>';}
 app.get('/api/health',async(req,res)=>{
- const configReady=configured(),salesEnabled=env.SALES_ENABLED==='true',materialsReady=materialReady();
- const checks={configuration:configReady,database:false,mercadoPago:false,materials:materialsReady,salesEnabled};
+ const configReady=configured(),salesEnabled=env.SALES_ENABLED==='true';
+ const checks={configuration:configReady,database:false,mercadoPago:false,materials:false,salesEnabled};
  if(configReady){
   try{site();}catch{checks.configuration=false;}
   if(checks.configuration){
    const results=await Promise.allSettled([db(),collectorId()]);
-   checks.database=results[0].status==='fulfilled';checks.mercadoPago=results[1].status==='fulfilled';
+   checks.database=results[0].status==='fulfilled';checks.mercadoPago=results[1].status==='fulfilled';if(checks.database){try{checks.materials=await materialReady();}catch{console.error('Diagnóstico dos arquivos: indisponível');}}
    if(!checks.database)console.error('Diagnóstico MySQL:',results[0].reason?.code||'erro de conexão');
    if(!checks.mercadoPago)console.error('Diagnóstico Mercado Pago: conta não validada');
   }
@@ -77,11 +76,12 @@ app.get('/api/health',async(req,res)=>{
 });
 let attempts=0,windowStart=Date.now();
 app.post('/api/checkout',async(req,res)=>{try{
- if(!configured()||env.SALES_ENABLED!=='true'||!materialReady()){
- console.warn('Checkout indisponível:',JSON.stringify({missingEnv:missingEnv(),validMode:['production','test'].includes(env.MP_MODE),salesEnabled:env.SALES_ENABLED==='true',missingMaterials:missingMaterials()}));
+ if(!configured()||env.SALES_ENABLED!=='true'){
+ console.warn('Checkout indisponível:',JSON.stringify({missingEnv:missingEnv(),validMode:['production','test'].includes(env.MP_MODE),salesEnabled:env.SALES_ENABLED==='true',missingMaterials:'não verificados'}));
  return res.status(503).json({error:'O pagamento está temporariamente indisponível. Nenhuma cobrança foi criada.',code:'CHECKOUT_NOT_READY'});
  }
  if(req.get('origin')!==site()||!req.is('application/json'))return res.status(403).json({error:'Origem inválida'});
+ if(!await materialReady()){console.warn('Materiais faltando:',await missingMaterials());return res.status(503).json({error:'O pagamento está temporariamente indisponível. Nenhuma cobrança foi criada.',code:'MATERIALS_NOT_READY'});}
  if(Date.now()-windowStart>60000){attempts=0;windowStart=Date.now();}if(++attempts>120)return res.status(429).json({error:'Tente novamente em instantes'});
  let order;try{order=buildOrder(req.body?.bumpIds??[]);}catch{return res.status(400).json({error:'Adicionais inválidos'});}
  await collectorId();
@@ -104,21 +104,18 @@ async function syncPayment(paymentId,expectedOrder){
  await conn.commit();return true;}catch(e){await conn.rollback();throw e;}finally{conn.release();}}
 app.post('/api/mercadopago/webhook',async(req,res)=>{if(!configured())return res.sendStatus(503);const id=verifyWebhook(req);if(!id)return res.sendStatus(401);if(req.body?.type!=='payment'&&req.query.type!=='payment')return res.sendStatus(200);try{await syncPayment(id);res.sendStatus(200);}catch(e){console.error('Webhook:',e.message);res.sendStatus(503);}});
 async function authorizedOrder(req){if(!validId(req.params.id))return null;const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('order_access='))?.slice(13);if(!token||!/^[a-f0-9]{64}$/.test(token))return null;const sql=await db(),[[order]]=await sql.execute('SELECT * FROM orders WHERE id=?',[req.params.id]);return order&&equal(hash(token),order.access_hash)?order:null;}
-app.get('/pedido/:id',async(req,res)=>{try{let order=await authorizedOrder(req);if(!order)return res.status(403).send(page('Acesso ao pedido','<p>Abra o pedido no mesmo navegador usado na compra. Se precisar de ajuda, procure o suporte do vendedor.</p>'));const pid=String(req.query.payment_id||'');if(/^\d+$/.test(pid)){try{await syncPayment(pid,order.id);order=await authorizedOrder(req);}catch{}}const id=encodeURIComponent(order.id);if(order.status!=='approved')return res.send(page('Pagamento ainda não liberado','<p>Status: '+escape(order.status)+'</p><p>Aguarde a confirmação do Mercado Pago.</p><a href="/pedido/'+id+'">Atualizar situação</a>'));const links=parseItems(order.items).flatMap(x=>(FILES[x.id]||[]).map((f,i)=>'<li><a href="/pedido/'+id+'/material/'+encodeURIComponent(x.id)+'/'+i+'">'+escape(f)+'</a></li>')).join('');res.send(page('Pagamento confirmado!','<p>Seu acesso foi liberado. Guarde esta página e use o mesmo navegador.</p><ul>'+links+'</ul><p>Total: '+escape(money(order.total_cents))+'</p>'));}catch(e){console.error('Pedido:',e.message);res.status(503).send(page('Tente novamente','<p>Não foi possível consultar o pedido.</p>'));}});
-app.get('/pedido/:id/material/:item/:index',async(req,res)=>{try{const order=await authorizedOrder(req);if(!order||order.status!=='approved')return res.sendStatus(403);const item=req.params.item;if(!parseItems(order.items).some(x=>x.id===item)||!/^\d+$/.test(req.params.index))return res.sendStatus(404);const f=FILES[item]?.[Number(req.params.index)];if(!f||!existsSync(path.join(materials,f)))return res.sendStatus(404);res.download(path.join(materials,f),f);}catch{res.sendStatus(503);}});
+app.get('/pedido/:id',async(req,res)=>{try{let order=await authorizedOrder(req);if(!order)return res.status(403).send(page('Acesso ao pedido','<p>Abra o pedido no mesmo navegador usado na compra. Se precisar de ajuda, procure o suporte do vendedor.</p>'));const pid=String(req.query.payment_id||'');if(/^\d+$/.test(pid)){try{await syncPayment(pid,order.id);order=await authorizedOrder(req);}catch{}}const id=encodeURIComponent(order.id);if(order.status!=='approved')return res.send(page('Pagamento ainda não liberado','<p>Status: '+escape(order.status)+'</p><p>Aguarde a confirmação do Mercado Pago.</p><a href="/pedido/'+id+'">Atualizar situação</a>'));res.send(page('Pagamento confirmado!','<p>Crie sua senha para acessar os materiais em qualquer dispositivo.</p><p>Código do pedido: <strong>'+escape(order.id)+'</strong></p><p><a href="/pedido/'+id+'/ativar">Criar senha e entrar na área de membros</a></p><p><a href="/login">Já criei minha senha — entrar</a></p>'));}catch(e){console.error('Pedido:',e.message);res.status(503).send(page('Tente novamente','<p>Não foi possível consultar o pedido.</p>'));}});
+app.get('/pedido/:id/material/:item/:index',async(req,res)=>{try{const order=await authorizedOrder(req);if(!order||order.status!=='approved')return res.sendStatus(403);const item=req.params.item;if(!parseItems(order.items).some(x=>x.id===item)||!/^\d+$/.test(req.params.index))return res.sendStatus(404);const f=FILES[item]?.[Number(req.params.index)];if(!f)return res.sendStatus(404);req.params.name=f;await members.send(req,res,[f]);}catch{res.sendStatus(503);}});
 function adminAuth(req,res,next){const pass=env.ADMIN_PASSWORD||'';if(pass.length<24)return res.sendStatus(404);const header=req.get('authorization')||'';let credentials='';try{if(header.startsWith('Basic '))credentials=Buffer.from(header.slice(6),'base64').toString('utf8');}catch{}if(!equal(credentials,'admin:'+pass)){res.set('WWW-Authenticate','Basic realm="Pedidos"');return res.sendStatus(401);}next();}
-app.get('/admin/materiais',adminAuth,(req,res)=>{
- const list=Object.values(FILES).flat().map(f=>'<li>'+escape(f)+' — '+(existsSync(path.join(materials,f))?'Disponível':'Faltando')+'</li>').join('');
- res.send(page('Materiais para entrega','<p>Extraia o ZIP dos materiais, selecione os arquivos e envie. Os arquivos não ficam no site público.</p><ul>'+list+'</ul><input id="files" type="file" multiple><button id="upload" type="button">Enviar arquivos</button><pre id="result" style="white-space:pre-wrap"></pre><p><a href="/admin/materiais">Atualizar lista</a> · <a href="/admin">Pedidos</a></p><script>document.getElementById("upload").onclick=async function(){const b=this,o=document.getElementById("result"),files=document.getElementById("files").files;b.disabled=true;o.textContent="";try{for(const f of files){const r=await fetch("/admin/materiais/"+encodeURIComponent(f.name),{method:"PUT",headers:{"Content-Type":"application/octet-stream"},body:f});o.textContent+=f.name+": "+(r.ok?"enviado":"erro HTTP "+r.status)+"\\n";}}catch(e){o.textContent+="Falha no envio."; }finally{b.disabled=false;}};</script>'));
-});
+const members=installMembers(app,{db,site,adminAuth,authorizedOrder});
 app.put('/admin/materiais/:filename',adminAuth,express.raw({type:'application/octet-stream',limit:'15mb'}),async(req,res)=>{
- if(req.get('origin')!==site())return res.sendStatus(403);
- const name=req.params.filename,allowed=Object.values(FILES).flat();
- if(!allowed.includes(name)||!Buffer.isBuffer(req.body)||req.body.length===0)return res.sendStatus(400);
+ if(!members.originOK(req))return res.sendStatus(403);
+ const name=req.params.filename;
+ if(!members.names.includes(name)||!Buffer.isBuffer(req.body)||req.body.length===0)return res.sendStatus(400);
  if(name.endsWith('.pdf')&&req.body.subarray(0,5).toString()!=='%PDF-')return res.sendStatus(400);
- let tmp;
- try{await mkdir(materials,{recursive:true});tmp=path.join(materials,'.upload-'+randomUUID());await writeFile(tmp,req.body,{flag:'wx',mode:0o600});await rename(tmp,path.join(materials,name));return res.sendStatus(200);}
- catch(e){if(tmp)await unlink(tmp).catch(()=>{});console.error('Envio de material:',e.code||'erro');return res.sendStatus(503);}
+ if(name.endsWith('.xlsx')&&req.body.subarray(0,2).toString()!=='PK')return res.sendStatus(400);
+ if(name.endsWith('.html')&&!/^\s*<!doctype html>/i.test(req.body.toString('utf8').slice(0,100)))return res.sendStatus(400);
+ try{await members.save(name,req.body);return res.sendStatus(200);}catch(e){console.error('Envio de material:',e.code||'erro');return res.sendStatus(503);}
 });
 app.get('/admin',adminAuth,async(req,res)=>{try{const sql=await db(),[rows]=await sql.query('SELECT id,status,total_cents,payment_id,created_at FROM orders ORDER BY created_at DESC LIMIT 100');res.send(page('Últimos 100 pedidos','<p><a href="/admin/materiais">Gerenciar materiais para entrega</a></p><div style="overflow:auto"><table><tr><th>Pedido</th><th>Status</th><th>Total</th><th>Pagamento</th><th>Data</th></tr>'+rows.map(r=>'<tr>'+[r.id,r.status,money(r.total_cents),r.payment_id,r.created_at].map(x=>'<td>'+escape(x)+'</td>').join('')+'</tr>').join('')+'</table></div>'));}catch{res.sendStatus(503);}});
 app.use('/api',(req,res)=>res.sendStatus(404));app.use(express.static(dist,{index:'index.html'}));app.get('/',(req,res)=>{if(!existsSync(path.join(dist,'index.html')))return res.status(503).send('Execute npm run build antes de iniciar.');res.sendFile(path.join(dist,'index.html'));});app.use((err,req,res,next)=>{console.error('HTTP:',err.message);if(!res.headersSent)res.status(400).json({error:'Requisição inválida'});});app.listen(Number(env.PORT||3000),'0.0.0.0',()=>console.log('Servidor Aluguel por Temporada Ágil iniciado.'));
