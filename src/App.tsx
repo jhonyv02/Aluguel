@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import EmbeddedPayment, { type PaymentSession } from './EmbeddedPayment';
 import { BASE_PRICE, BUMPS, money, orderTotal } from './offer';
 import { 
   CheckCircle2, 
@@ -61,6 +62,8 @@ export default function App() {
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [selectedBumps, setSelectedBumps] = useState<string[]>([]);
   const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentSession, setPaymentSession] = useState<PaymentSession>();
+  const orderLocked = paymentBusy || !!paymentSession;
   const [paymentError, setPaymentError] = useState('');
   const [giftPreview, setGiftPreview] = useState<1 | 2 | null>(null);
   const total = orderTotal(selectedBumps);
@@ -218,9 +221,13 @@ export default function App() {
     const endpoint = '/api/checkout';
     setPaymentBusy(true);
     try {
-      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({bumpIds: selectedBumps})});
+      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({bumpIds: selectedBumps, embedded: true})});
       const data = await response.json();
       if (!response.ok) { setPaymentError(data.error || 'Falha ao iniciar pagamento.'); return; }
+      if (typeof data.orderId === 'string' && typeof data.publicKey === 'string' && data.amount === total / 100) {
+        setPaymentSession({orderId: data.orderId, publicKey: data.publicKey, amount: data.amount});
+        return;
+      }
       const url = new URL(data.checkoutUrl);
       if (url.protocol !== 'https:' || !/(^|\.)mercadopago\.com(\.br)?$/.test(url.hostname)) throw new Error('Link inválido');
       window.location.assign(url.href);
@@ -234,7 +241,7 @@ export default function App() {
       <div className="min-h-screen bg-[#f4f4f5] text-[#292b32] font-sans">
         <header className="bg-white border-b border-[#e5e5e7]">
           <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-            <button type="button" disabled={paymentBusy} onClick={() => setCurrentStep('result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
+            <button type="button" disabled={orderLocked} onClick={() => setCurrentStep('result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
             <a href="/login" className="text-xs sm:text-sm text-[#008849] font-semibold">Já comprei</a><span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
           </div>
         </header>
@@ -255,9 +262,9 @@ export default function App() {
                   {BUMPS.map(b => {
                     const selected = selectedBumps.includes(b.id);
                     return (
-                      <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${paymentBusy ? 'opacity-75 cursor-wait' : ''}`}>
+                      <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${orderLocked ? 'opacity-75' : ''}`}>
                         <div className="flex items-start gap-3">
-                          <input type="checkbox" disabled={paymentBusy} checked={selected} onChange={e=>{setPaymentError('');setSelectedBumps(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id));}} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
+                          <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>{setPaymentError('');setSelectedBumps(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id));}} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-sm sm:text-base">{b.icon} {b.title}</p>
                             <p className="text-sm text-[#555860] leading-relaxed mt-1">{b.description}</p>
@@ -279,11 +286,12 @@ export default function App() {
                 <div className="border-t border-[#e5e5e7] pt-4 flex items-baseline justify-between gap-3"><span className="font-semibold">Total a pagar</span><strong className="text-2xl" aria-live="polite">{money(total)}</strong></div>
                 <p className="text-xs text-[#666970]">Pagamento único, sem mensalidade.</p>
               </div>
-              <div className="border-t border-[#e5e5e7] pt-4"><h3 className="font-semibold text-sm">Pagamento</h3><p className="text-sm text-[#666970] mt-1">Os meios de pagamento disponíveis serão exibidos pelo Mercado Pago na próxima etapa.</p></div>
+              <h3 className="border-t border-[#e5e5e7] pt-4 font-semibold text-sm">Pagamento</h3>
               {paymentError && <p role="alert" className="text-sm text-[#9c2424] bg-[#fff2f2] border border-[#efc7c7] rounded-md p-3">{paymentError}</p>}
+              {paymentSession ? <EmbeddedPayment session={paymentSession} onReset={() => setPaymentSession(undefined)} /> : (
               <button type="button" disabled={paymentBusy} onClick={handlePayment} className="w-full min-h-13 py-4 px-3 rounded-md bg-[#008849] hover:bg-[#006f3c] text-white font-bold text-base flex justify-center items-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008849]"><Lock className="w-4 h-4 shrink-0"/>{paymentBusy?'Abrindo pagamento…':`Continuar para pagamento — ${money(total)}`}</button>
+              )}
               <p className="flex items-center justify-center gap-1.5 text-xs text-[#666970]"><ShieldCheck className="w-4 h-4 text-[#008849] shrink-0"/> Pagamento processado pelo Mercado Pago</p>
-              <p className="text-xs text-[#666970] text-center">Você será direcionado ao ambiente do Mercado Pago para concluir a compra.</p>
             </aside>
           </div>
         </main>
