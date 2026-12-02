@@ -235,7 +235,7 @@ export default function App() {
         <header className="bg-white border-b border-[#e5e5e7]">
           <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
             <button type="button" disabled={paymentBusy} onClick={() => setCurrentStep('result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
+            <a href="/login" className="text-xs sm:text-sm text-[#008849] font-semibold">Já comprei</a><span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
           </div>
         </header>
         <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-9">
@@ -295,6 +295,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 text-slate-100 font-sans flex flex-col justify-between selection:bg-teal-500 selection:text-white">
       {/* Main Content Area */}
+      <nav className="w-full max-w-3xl mx-auto flex justify-end gap-4 px-4 pt-3 text-xs sm:text-sm"><a href="/presentes" className="text-teal-200 hover:text-white">Presentes</a><a href="/login" className="inline-flex items-center gap-1.5 text-teal-100 hover:text-white"><Lock className="w-4 h-4"/> Área de membros</a></nav>
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div className={`w-full ${currentStep === 'result' ? 'max-w-3xl' : 'max-w-xl'}`}>
           
@@ -774,6 +775,7 @@ export default function App() {
                         </article>
                       ))}
                     </div>
+                    <a href="/presentes" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm"><Download className="w-4 h-4"/> Baixar meus presentes gratuitos</a>
                     <details className="text-xs text-teal-200 border border-teal-800 rounded-xl p-3"><summary className="cursor-pointer font-semibold">Ver resumo visual da sua conquista</summary><img src="/assets/conclusao.webp" alt="Arte da conclusão do desafio e dos três presentes" className="w-full h-auto mt-3" loading="lazy" decoding="async"/><p className="mt-2 text-slate-400">Ilustração do pacote; utilize os botões da página para continuar.</p></details>
                   </section>
 
