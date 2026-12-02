@@ -5,7 +5,14 @@ export const EXTRAS = Object.freeze([
  {id:'ocorrencias',title:'Kit de Registro de Danos e Ocorrências',cents:790},
  {id:'anuncio',title:'Guia de Fotos e Anúncio Atrativo',cents:690}
 ]);
-export const FILES=Object.freeze({kit:['kit-completo.pdf','modelos-editaveis.html','05-guia-hospedagem-5-estrelas.md'],lucro:['01-planilha-lucro.csv','01-instrucoes-planilha.md'],manual:['02-manual-do-hospede.html'],ocorrencias:['03-registro-ocorrencias.html'],anuncio:['04-guia-fotos-anuncio.md']});
+export const FILES=Object.freeze({
+ kit:['kit-completo.pdf','modelos-editaveis.html','guia-hospedagem-5-estrelas.pdf','05-guia-hospedagem-5-estrelas.md'],
+ lucro:['01-planilha-lucro.xlsx','01-planilha-lucro.csv','01-instrucoes-planilha.md'],
+ manual:['02-manual-do-hospede.html'],
+ ocorrencias:['03-registro-ocorrencias.html'],
+ anuncio:['guia-fotos-anuncio.pdf','04-guia-fotos-anuncio.md'],
+ presentes:['presente-checklist-de-bolso.pdf','presente-mensagens-whatsapp.pdf','presente-mensagens-whatsapp.html']
+});
 export function buildOrder(ids){
  if(!Array.isArray(ids)||ids.length>EXTRAS.length||ids.some(id=>typeof id!=='string'||!EXTRAS.some(x=>x.id===id)))throw Error('Adicionais inválidos');
  const items=[BASE,...EXTRAS.filter(x=>ids.includes(x.id))];return {items,total:items.reduce((s,x)=>s+x.cents,0)};
