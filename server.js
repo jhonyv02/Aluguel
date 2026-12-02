@@ -9,7 +9,7 @@ import {buildOrder,FILES} from './server/catalog.js';
 const root=path.dirname(fileURLToPath(import.meta.url)),dist=path.join(root,'dist'),env=process.env;
 const materials=path.resolve(env.MATERIALS_DIR||path.join(root,'materiais-pagos'));
 const live=env.MP_MODE==='production';
-const configured=()=>['production','test'].includes(env.MP_MODE)&&['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','MERCADO_PAGO_COLLECTOR_ID','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'].every(k=>Boolean(env[k]));
+const configured=()=>['production','test'].includes(env.MP_MODE)&&['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'].every(k=>Boolean(env[k]));
 const materialReady=()=>Object.values(FILES).flat().every(f=>existsSync(path.join(materials,f)));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const equal=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y);};
@@ -21,6 +21,19 @@ async function db(){
  if(!init)init=pool.query(`CREATE TABLE IF NOT EXISTS orders (id CHAR(36) PRIMARY KEY,access_hash CHAR(64) NOT NULL,items JSON NOT NULL,total_cents INT UNSIGNED NOT NULL,status VARCHAR(32) NOT NULL DEFAULT 'pending',preference_id VARCHAR(150),payment_id VARCHAR(80) UNIQUE,payer_email VARCHAR(254),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`).catch(e=>{init=null;throw e;});await init;return pool;
 }
 async function mp(url,options={}){const response=await fetch('https://api.mercadopago.com'+url,{...options,headers:{Authorization:'Bearer '+env.MERCADO_PAGO_ACCESS_TOKEN,'Content-Type':'application/json',...options.headers},signal:AbortSignal.timeout(15000)});if(!response.ok){console.error('Mercado Pago HTTP',response.status);throw Error('Mercado Pago indisponível');}return response.json();}
+// Resolve the seller identity from the authenticated account, never from a customer request.
+let collectorPromise;
+async function collectorId(){
+ if(!collectorPromise)collectorPromise=(async()=>{
+  const response=await fetch('https://api.mercadolibre.com/users/me',{headers:{Authorization:'Bearer '+env.MERCADO_PAGO_ACCESS_TOKEN},signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('Não foi possível validar a conta Mercado Pago (HTTP '+response.status+')');
+  const account=await response.json(),id=String(account.id??'');
+  if(!/^\d+$/.test(id))throw Error('ID da conta Mercado Pago inválido');
+  if(env.MERCADO_PAGO_COLLECTOR_ID&&String(env.MERCADO_PAGO_COLLECTOR_ID)!==id)throw Error('A conta Mercado Pago não corresponde ao ID configurado');
+  return id;
+ })().catch(e=>{collectorPromise=undefined;throw e;});
+ return collectorPromise;
+}
 const app=express();app.disable('x-powered-by');app.use(express.json({limit:'16kb'}));
 app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');next();});
 app.use(['/api','/pedido','/admin'],(req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -28,13 +41,14 @@ const validId=id=>/^[a-f0-9-]{36}$/.test(id),parseItems=v=>typeof v==='string'?J
 const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function page(title,body){return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(title)+'</title><style>body{font:16px system-ui;background:#073b36;color:#fff;margin:0;padding:24px}main{max-width:720px;margin:30px auto;background:#092e2a;padding:24px;border-radius:16px}a{color:#ffdd87}li{margin:12px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #35625d}</style><main><h1>'+escape(title)+'</h1>'+body+'</main></html>';}
-app.get('/api/health',async(req,res)=>{try{if(configured())await db();res.json({ok:true,checkoutReady:configured()&&env.SALES_ENABLED==='true'&&materialReady(),mode:env.MP_MODE||'not-configured'});}catch{res.status(503).json({ok:false});}});
+app.get('/api/health',async(req,res)=>{try{const ready=configured();if(ready){await db();await collectorId();}res.json({ok:true,checkoutReady:ready&&env.SALES_ENABLED==='true'&&materialReady(),mode:env.MP_MODE||'not-configured',accountVerified:ready});}catch{res.status(503).json({ok:false});}});
 let attempts=0,windowStart=Date.now();
 app.post('/api/checkout',async(req,res)=>{try{
  if(!configured()||env.SALES_ENABLED!=='true'||!materialReady())return res.status(503).json({error:'Pagamento ainda não habilitado'});
  if(req.get('origin')!==site()||!req.is('application/json'))return res.status(403).json({error:'Origem inválida'});
  if(Date.now()-windowStart>60000){attempts=0;windowStart=Date.now();}if(++attempts>120)return res.status(429).json({error:'Tente novamente em instantes'});
  let order;try{order=buildOrder(req.body?.bumpIds??[]);}catch{return res.status(400).json({error:'Adicionais inválidos'});}
+ await collectorId();
  const id=randomUUID(),secret=randomBytes(32).toString('hex'),sql=await db();
  await sql.execute('INSERT INTO orders (id,access_hash,items,total_cents) VALUES (?,?,?,?)',[id,hash(secret),JSON.stringify(order.items),order.total]);
  const returnUrl=site()+'/pedido/'+id;
@@ -45,7 +59,7 @@ app.post('/api/checkout',async(req,res)=>{try{
 function verifyWebhook(req){const id=String(req.query['data.id']??'').toLowerCase(),rid=req.get('x-request-id')||'';const parts=Object.fromEntries((req.get('x-signature')||'').split(',').map(x=>x.trim().split('=')));if(!/^\d+$/.test(id)||!rid||!/^\d+$/.test(parts.ts||'')||!/^[a-f0-9]{64}$/i.test(parts.v1||''))return null;const sig=createHmac('sha256',env.MERCADO_PAGO_WEBHOOK_SECRET).update('id:'+id+';request-id:'+rid+';ts:'+parts.ts+';').digest('hex');return equal(sig,parts.v1.toLowerCase())?id:null;}
 async function syncPayment(paymentId,expectedOrder){
  const payment=await mp('/v1/payments/'+encodeURIComponent(paymentId)),id=String(payment.external_reference||'');
- if(!validId(id)||(expectedOrder&&id!==expectedOrder)||String(payment.collector_id)!==String(env.MERCADO_PAGO_COLLECTOR_ID)||payment.currency_id!=='BRL'||payment.live_mode!==live)return false;
+ if(!validId(id)||(expectedOrder&&id!==expectedOrder)||String(payment.collector_id)!==await collectorId()||payment.currency_id!=='BRL'||payment.live_mode!==live)return false;
  const sql=await db(),conn=await sql.getConnection();try{await conn.beginTransaction();const [[order]]=await conn.execute('SELECT * FROM orders WHERE id=? FOR UPDATE',[id]);if(!order||Math.round(Number(payment.transaction_amount)*100)!==order.total_cents){await conn.rollback();return false;}
  const pid=String(payment.id),refund=Number(payment.transaction_amount_refunded||0)>0||['refunded','charged_back','cancelled'].includes(payment.status);
  if(order.payment_id&&order.payment_id!==pid){await conn.rollback();return false;}
