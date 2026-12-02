@@ -6,11 +6,11 @@ export const EXTRAS = Object.freeze([
  {id:'anuncio',title:'Guia de Fotos e Anúncio Atrativo',cents:690}
 ]);
 export const FILES=Object.freeze({
- kit:['kit-completo.pdf','modelos-editaveis.html','guia-hospedagem-5-estrelas.pdf','05-guia-hospedagem-5-estrelas.md'],
- lucro:['01-planilha-lucro.xlsx','01-planilha-lucro.csv','01-instrucoes-planilha.md'],
+ kit:['kit-completo.pdf','modelos-editaveis.html','05-guia-hospedagem-5-estrelas.md','guia-hospedagem-5-estrelas.pdf'],
+ lucro:['01-planilha-lucro.csv','01-instrucoes-planilha.md','01-planilha-lucro.xlsx'],
  manual:['02-manual-do-hospede.html'],
  ocorrencias:['03-registro-ocorrencias.html'],
- anuncio:['guia-fotos-anuncio.pdf','04-guia-fotos-anuncio.md'],
+ anuncio:['04-guia-fotos-anuncio.md','guia-fotos-anuncio.pdf'],
  presentes:['presente-checklist-de-bolso.pdf','presente-mensagens-whatsapp.pdf','presente-mensagens-whatsapp.html']
 });
 export function buildOrder(ids){
