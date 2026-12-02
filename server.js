@@ -6,7 +6,23 @@ import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildOrder,FILES} from './server/catalog.js';
-const root=path.dirname(fileURLToPath(import.meta.url)),dist=path.join(root,'dist'),env=process.env;
+const root=path.dirname(fileURLToPath(import.meta.url)),dist=path.join(root,'dist');
+// Explicit references allow hosting platforms to discover configuration keys.
+const env=Object.freeze({
+ SITE_URL:process.env.SITE_URL,
+ MP_MODE:process.env.MP_MODE,
+ SALES_ENABLED:process.env.SALES_ENABLED,
+ MERCADO_PAGO_ACCESS_TOKEN:process.env.MERCADO_PAGO_ACCESS_TOKEN,
+ MERCADO_PAGO_WEBHOOK_SECRET:process.env.MERCADO_PAGO_WEBHOOK_SECRET,
+ DB_HOST:process.env.DB_HOST,
+ DB_PORT:process.env.DB_PORT,
+ DB_NAME:process.env.DB_NAME,
+ DB_USER:process.env.DB_USER,
+ DB_PASSWORD:process.env.DB_PASSWORD,
+ ADMIN_PASSWORD:process.env.ADMIN_PASSWORD,
+ PORT:process.env.PORT,
+ MATERIALS_DIR:process.env.MATERIALS_DIR
+});
 const materials=path.resolve(env.MATERIALS_DIR||path.join(root,'materiais-pagos'));
 const live=env.MP_MODE==='production';
 const requiredEnv=['MERCADO_PAGO_ACCESS_TOKEN','MERCADO_PAGO_WEBHOOK_SECRET','SITE_URL','DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'];
@@ -32,7 +48,6 @@ async function collectorId(){
   if(!response.ok)throw Error('Não foi possível validar a conta Mercado Pago (HTTP '+response.status+')');
   const account=await response.json(),id=String(account.id??'');
   if(!/^\d+$/.test(id))throw Error('ID da conta Mercado Pago inválido');
-  if(env.MERCADO_PAGO_COLLECTOR_ID&&String(env.MERCADO_PAGO_COLLECTOR_ID)!==id)throw Error('A conta Mercado Pago não corresponde ao ID configurado');
   return id;
  })().catch(e=>{collectorPromise=undefined;throw e;});
  return collectorPromise;
