@@ -820,7 +820,7 @@ export default function App() {
                     <h2 className="text-2xl font-black">Conheça o Aluguel por Temporada Ágil</h2>
                     <img src="/assets/kit-completo.webp" alt="Mockup ilustrativo do kit completo" loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl"/>
                     <p className="text-sm text-slate-300">Organize a troca de hóspedes com materiais práticos, do preparo à conferência final.</p>
-                    <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['PDF imprimível completo','Modelos editáveis no Canva','Checklist por cômodo','Ficha de conferência e WhatsApp'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
+                    <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['PDF imprimível completo','Modelos editáveis no navegador','Checklist por cômodo','Ficha de conferência e WhatsApp'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
                   </section>
                   <section id="bonus" className="scroll-mt-24 rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-amber-950/50 to-teal-950 p-4 sm:p-6 text-center space-y-3">
                     <span className="inline-flex items-center gap-2 text-amber-300 text-sm font-bold"><Gift className="w-5 h-5"/> E você ainda ganha mais um presente!</span>
