@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import EmbeddedPayment, { type PaymentSession } from './EmbeddedPayment';
+import SalesPage from './SalesPage';
 import { BASE_PRICE, BUMPS, money, orderTotal } from './offer';
 import { 
   CheckCircle2, 
@@ -32,6 +33,7 @@ import {
 } from 'lucide-react';
 
 type Step = 
+  | 'sales'
   | 'welcome' 
   | 'q1' 
   | 'gift1_ready' 
@@ -45,7 +47,8 @@ type Step =
 
 export default function App() {
   // Quiz State
-  const [currentStep, setCurrentStep] = useState<Step>('welcome');
+  const isSalesEntry = new URLSearchParams(window.location.search).get('oferta') === '1';
+  const [currentStep, setCurrentStep] = useState<Step>(() => isSalesEntry ? 'sales' : 'welcome');
   const [answers, setAnswers] = useState({
     q1: '', // Quanto tempo você costuma ter entre uma saída e a próxima chegada?
     q2: '', // Quem costuma deixar o imóvel pronto?
@@ -236,12 +239,16 @@ export default function App() {
     } finally { setPaymentBusy(false); }
   };
 
+  if (currentStep === 'sales') {
+    return <SalesPage onBuy={() => { setSelectedBumps([]); handleBuyClick(); }} />;
+  }
+
   if (currentStep === 'checkout') {
     return (
       <div className="min-h-screen bg-[#f4f4f5] text-[#292b32] font-sans">
         <header className="bg-white border-b border-[#e5e5e7]">
           <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-            <button type="button" disabled={orderLocked} onClick={() => setCurrentStep('result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
+            <button type="button" disabled={orderLocked} onClick={() => setCurrentStep(isSalesEntry ? 'sales' : 'result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
             <a href="/login" className="text-xs sm:text-sm text-[#008849] font-semibold">Já comprei</a><span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
           </div>
         </header>
