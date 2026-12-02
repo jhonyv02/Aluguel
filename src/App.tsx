@@ -229,11 +229,74 @@ export default function App() {
     } finally { setPaymentBusy(false); }
   };
 
+  if (currentStep === 'checkout') {
+    return (
+      <div className="min-h-screen bg-[#f4f4f5] text-[#292b32] font-sans">
+        <header className="bg-white border-b border-[#e5e5e7]">
+          <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+            <button type="button" disabled={paymentBusy} onClick={() => setCurrentStep('result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
+          </div>
+        </header>
+        <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-9">
+          <div className="mb-5"><h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Finalizar compra</h1><p className="text-sm text-[#666970] mt-1">Revise seu pedido e escolha como pagar.</p></div>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
+            <section className="space-y-4">
+              <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
+                <div className="flex gap-4 items-center">
+                  <img src="/assets/kit-completo.webp" alt="Kit Aluguel por Temporada Ágil" className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded border border-[#eeeeef]" />
+                  <div className="min-w-0 flex-1"><h2 className="font-bold text-base sm:text-lg">Aluguel por Temporada Ágil</h2><p className="text-sm text-[#666970] mt-1">Kit completo + Guia da Hospedagem 5 Estrelas</p><p className="font-bold text-[#292b32] mt-2">{money(BASE_PRICE)}</p><p className="text-xs text-[#666970] mt-1">Pagamento único</p></div>
+                </div>
+              </div>
+              <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
+                <h2 className="font-bold text-lg">Aproveite estas ofertas adicionais</h2>
+                <p className="text-sm text-[#666970] mt-1 mb-4">Opcional: adicione apenas o que você precisa.</p>
+                <div className="space-y-3">
+                  {BUMPS.map(b => {
+                    const selected = selectedBumps.includes(b.id);
+                    return (
+                      <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${paymentBusy ? 'opacity-75 cursor-wait' : ''}`}>
+                        <div className="flex items-start gap-3">
+                          <input type="checkbox" disabled={paymentBusy} checked={selected} onChange={e=>{setPaymentError('');setSelectedBumps(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id));}} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-sm sm:text-base">{b.icon} {b.title}</p>
+                            <p className="text-sm text-[#555860] leading-relaxed mt-1">{b.description}</p>
+                            <p className="text-xs text-[#666970] mt-1">{b.format}</p>
+                            <p className="font-bold text-sm text-[#008849] mt-2">{selected?'Adicionado':'Sim, quero adicionar'} · + {money(b.price)}</p>
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+            <aside className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5 lg:sticky lg:top-5 space-y-4">
+              <h2 className="text-lg font-bold">Resumo do pedido</h2>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between gap-3"><span>Kit completo</span><span className="shrink-0">{money(BASE_PRICE)}</span></div>
+                {BUMPS.filter(b=>selectedBumps.includes(b.id)).map(b=><div key={b.id} className="flex justify-between gap-3 text-[#555860]"><span>{b.title}</span><span className="shrink-0">{money(b.price)}</span></div>)}
+                <div className="border-t border-[#e5e5e7] pt-4 flex items-baseline justify-between gap-3"><span className="font-semibold">Total a pagar</span><strong className="text-2xl" aria-live="polite">{money(total)}</strong></div>
+                <p className="text-xs text-[#666970]">Pagamento único, sem mensalidade.</p>
+              </div>
+              <div className="border-t border-[#e5e5e7] pt-4"><h3 className="font-semibold text-sm">Pagamento</h3><p className="text-sm text-[#666970] mt-1">Os meios de pagamento disponíveis serão exibidos pelo Mercado Pago na próxima etapa.</p></div>
+              {paymentError && <p role="alert" className="text-sm text-[#9c2424] bg-[#fff2f2] border border-[#efc7c7] rounded-md p-3">{paymentError}</p>}
+              <button type="button" disabled={paymentBusy} onClick={handlePayment} className="w-full min-h-13 py-4 px-3 rounded-md bg-[#008849] hover:bg-[#006f3c] text-white font-bold text-base flex justify-center items-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008849]"><Lock className="w-4 h-4 shrink-0"/>{paymentBusy?'Abrindo pagamento…':`Continuar para pagamento — ${money(total)}`}</button>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-[#666970]"><ShieldCheck className="w-4 h-4 text-[#008849] shrink-0"/> Pagamento processado pelo Mercado Pago</p>
+              <p className="text-xs text-[#666970] text-center">Você será direcionado ao ambiente do Mercado Pago para concluir a compra.</p>
+            </aside>
+          </div>
+        </main>
+        <footer className="text-center text-xs text-[#666970] py-6 px-4">Aluguel por Temporada Ágil · 2026</footer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 text-slate-100 font-sans flex flex-col justify-between selection:bg-teal-500 selection:text-white">
       {/* Main Content Area */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className={`w-full ${currentStep === 'result' || currentStep === 'checkout' ? 'max-w-3xl' : 'max-w-xl'}`}>
+        <div className={`w-full ${currentStep === 'result' ? 'max-w-3xl' : 'max-w-xl'}`}>
           
           {/* Progress / Gift Counter if not on welcome */}
           {currentStep !== 'welcome' && (
@@ -249,7 +312,6 @@ export default function App() {
                       else if (currentStep === 'gift2_open') setCurrentStep('gift2_ready');
                       else if (currentStep === 'q3') setCurrentStep('gift2_open');
                       else if (currentStep === 'result') setCurrentStep('q3');
-                      else if (currentStep === 'checkout') setCurrentStep('result');
                     }}
                     className="text-teal-300 hover:text-white p-1 rounded-lg hover:bg-teal-800/50 transition-colors flex items-center gap-1"
                     title="Voltar"
@@ -259,12 +321,12 @@ export default function App() {
                   </button>
                 )}
                 <span className="text-teal-200 font-medium">
-                  {currentStep.startsWith('gift') || currentStep === 'result' || currentStep === 'checkout' || currentStep.startsWith('q') ? (
+                  {currentStep.startsWith('gift') || currentStep === 'result' || currentStep.startsWith('q') ? (
                     currentStep === 'q1' ? 'Pergunta 1 de 3' :
                     currentStep === 'gift1_ready' || currentStep === 'gift1_open' ? 'Presente 1 (Checklist de Bolso)' :
                     currentStep === 'q2' ? 'Pergunta 2 de 3' :
                     currentStep === 'gift2_ready' || currentStep === 'gift2_open' ? 'Presente 2 (WhatsApp)' :
-                    currentStep === 'q3' ? 'Pergunta 3 de 3' : currentStep === 'checkout' ? 'Seu pedido' : 'Resultado & Oferta'
+                    currentStep === 'q3' ? 'Pergunta 3 de 3' : 'Resultado & Oferta'
                   ) : ''}
                 </span>
               </div>
@@ -794,20 +856,7 @@ export default function App() {
               );
             })()}
 
-            {currentStep === 'checkout' && (
-              <section className="space-y-5">
-                <div className="text-center space-y-2"><ShoppingCart className="w-8 h-8 mx-auto text-amber-300"/><h2 className="text-2xl font-black">Complete seu pedido</h2><p className="text-sm text-slate-300">Seu kit já está no pedido. Escolha somente os extras que fizerem sentido para sua hospedagem.</p></div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-700 p-3 bg-teal-950/60"><div><p className="font-bold">Aluguel por Temporada Ágil</p><p className="text-xs text-amber-300">Guia 5 Estrelas incluso</p></div><strong className="shrink-0">{money(BASE_PRICE)}</strong></div>
-                <div className="space-y-3"><h3 className="text-lg font-bold">Personalize seu kit (opcional)</h3>{BUMPS.map(b => {
-                  const selected=selectedBumps.includes(b.id);
-                  return <label key={b.id} className={`block cursor-pointer rounded-xl border p-4 transition ${selected ? 'border-amber-400 bg-amber-950/30' : 'border-teal-800 bg-slate-950/60'}`}><div className="flex gap-3 items-start"><input type="checkbox" checked={selected} onChange={e=>{setPaymentError('');setSelectedBumps(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id));}} className="mt-1 w-5 h-5 accent-emerald-500 shrink-0"/><div className="flex-1 min-w-0"><p className="font-bold text-white">{b.icon} {b.title}</p><p className="text-sm text-slate-300 mt-1">{b.description}</p><p className="text-xs text-teal-300 mt-2">{b.format}</p><p className="text-sm font-bold text-amber-300 mt-2">{selected?'Adicionado':'Adicionar'} · + {money(b.price)}</p></div></div></label>;
-                })}</div>
-                <div className="space-y-2 border-t border-teal-800 pt-4 text-sm"><h3 className="font-bold text-white">Resumo do pedido</h3><div className="flex justify-between gap-2"><span>Kit completo</span><span>{money(BASE_PRICE)}</span></div>{BUMPS.filter(b=>selectedBumps.includes(b.id)).map(b=><div key={b.id} className="flex justify-between gap-2 text-slate-300"><span>{b.title}</span><span className="shrink-0">{money(b.price)}</span></div>)}<div className="flex justify-between text-xl font-black text-amber-300 pt-2 border-t border-teal-800"><span>Total</span><span aria-live="polite">{money(total)}</span></div></div>
-                {paymentError && <p role="alert" className="text-sm text-amber-200">{paymentError}</p>}
-                <button disabled={paymentBusy} onClick={handlePayment} className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold disabled:opacity-60">{paymentBusy?'Abrindo pagamento…':`Continuar para pagamento — ${money(total)}`}</button>
-                <p className="text-xs text-center text-slate-400">Os adicionais são opcionais. Você pode comprar apenas o kit.</p>
-              </section>
-            )}
+
 
           </div>
         </div>
