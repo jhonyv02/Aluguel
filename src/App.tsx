@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import EmbeddedPayment, { type PaymentSession } from './EmbeddedPayment';
 import SalesPage from './SalesPage';
@@ -66,7 +66,9 @@ export default function App() {
   const [selectedBumps, setSelectedBumps] = useState<string[]>([]);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [paymentSession, setPaymentSession] = useState<PaymentSession>();
-  const orderLocked = paymentBusy || !!paymentSession;
+  const [paymentLocked, setPaymentLocked] = useState(false);
+  const paymentGate = useRef<{ orderId?: string; locked: boolean; opening: boolean }>({ locked: false, opening: false });
+  const orderLocked = paymentBusy || paymentLocked;
   const [paymentError, setPaymentError] = useState('');
   const [giftPreview, setGiftPreview] = useState<1 | 2 | null>(null);
   const total = orderTotal(selectedBumps);
@@ -219,15 +221,20 @@ export default function App() {
     setCurrentStep('checkout');
   };
 
-  const handlePayment = async () => {
+  const handlePayment = async (bumpIds = selectedBumps) => {
+    if (paymentGate.current.opening || paymentGate.current.locked) return;
+    paymentGate.current.opening = true;
+    paymentGate.current.orderId = undefined;
+    setPaymentSession(undefined);
     setPaymentError('');
     const endpoint = '/api/checkout';
     setPaymentBusy(true);
     try {
-      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({bumpIds: selectedBumps, embedded: true})});
+      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({bumpIds, embedded: true})});
       const data = await response.json();
       if (!response.ok) { setPaymentError(data.error || 'Falha ao iniciar pagamento.'); return; }
-      if (typeof data.orderId === 'string' && typeof data.publicKey === 'string' && data.amount === total / 100) {
+      if (typeof data.orderId === 'string' && typeof data.publicKey === 'string' && data.amount === orderTotal(bumpIds) / 100) {
+        paymentGate.current.orderId = data.orderId;
         setPaymentSession({orderId: data.orderId, publicKey: data.publicKey, amount: data.amount});
         return;
       }
@@ -236,7 +243,35 @@ export default function App() {
       window.location.assign(url.href);
     } catch {
       setPaymentError('Não foi possível iniciar o pagamento. Tente novamente. Nenhuma confirmação de compra foi recebida.');
-    } finally { setPaymentBusy(false); }
+    } finally { paymentGate.current.opening = false; setPaymentBusy(false); }
+  };
+
+  const beginPaymentSubmission = (orderId: string) => {
+    const gate = paymentGate.current;
+    if (gate.orderId !== orderId || gate.opening) return false;
+    gate.locked = true;
+    setPaymentLocked(true);
+    return true;
+  };
+  const unlockPayment = (orderId: string) => {
+    if (paymentGate.current.orderId !== orderId) return;
+    paymentGate.current.locked = false;
+    setPaymentLocked(false);
+  };
+  const resetPayment = () => {
+    paymentGate.current.orderId = undefined;
+    paymentGate.current.locked = false;
+    setPaymentLocked(false);
+    setPaymentSession(undefined);
+  };
+  const changeBump = (id: string, checked: boolean) => {
+    const gate = paymentGate.current;
+    if (gate.locked || gate.opening) return;
+    const next = checked ? Array.from(new Set([...selectedBumps, id])) : selectedBumps.filter(x => x !== id);
+    const wasOpen = !!gate.orderId;
+    setPaymentError('');
+    setSelectedBumps(next);
+    if (wasOpen) void handlePayment(next);
   };
 
   if (currentStep === 'sales') {
@@ -248,7 +283,7 @@ export default function App() {
       <div className="min-h-screen bg-[#f4f4f5] text-[#292b32] font-sans">
         <header className="bg-white border-b border-[#e5e5e7]">
           <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-            <button type="button" disabled={orderLocked} onClick={() => setCurrentStep(isSalesEntry ? 'sales' : 'result')} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
+            <button type="button" disabled={orderLocked} onClick={() => { resetPayment(); setCurrentStep(isSalesEntry ? 'sales' : 'result'); }} className="inline-flex items-center gap-2 text-sm text-[#60636a] hover:text-[#292b32] disabled:opacity-50"><ArrowLeft className="w-4 h-4"/> Voltar</button>
             <a href="/login" className="text-xs sm:text-sm text-[#008849] font-semibold">Já comprei</a><span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#40434a]"><Lock className="w-4 h-4 text-[#008849]"/> Ambiente de pagamento seguro</span>
           </div>
         </header>
@@ -264,14 +299,14 @@ export default function App() {
               </div>
               <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
                 <h2 className="font-bold text-lg">Aproveite estas ofertas adicionais</h2>
-                <p className="text-sm text-[#666970] mt-1 mb-4">Opcional: adicione apenas o que você precisa.</p>
+                <p className="text-sm text-[#666970] mt-1 mb-4">Opcional: adicione ou remova itens até enviar o pagamento. O total será atualizado automaticamente.</p>
                 <div className="space-y-3">
                   {BUMPS.map(b => {
                     const selected = selectedBumps.includes(b.id);
                     return (
                       <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${orderLocked ? 'opacity-75' : ''}`}>
                         <div className="flex items-start gap-3">
-                          <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>{setPaymentError('');setSelectedBumps(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id));}} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
+                          <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>changeBump(b.id,e.target.checked)} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-sm sm:text-base">{b.icon} {b.title}</p>
                             <p className="text-sm text-[#555860] leading-relaxed mt-1">{b.description}</p>
@@ -295,8 +330,8 @@ export default function App() {
               </div>
               <h3 className="border-t border-[#e5e5e7] pt-4 font-semibold text-sm">Pagamento</h3>
               {paymentError && <p role="alert" className="text-sm text-[#9c2424] bg-[#fff2f2] border border-[#efc7c7] rounded-md p-3">{paymentError}</p>}
-              {paymentSession ? <EmbeddedPayment session={paymentSession} onReset={() => setPaymentSession(undefined)} /> : (
-              <button type="button" disabled={paymentBusy} onClick={handlePayment} className="w-full min-h-13 py-4 px-3 rounded-md bg-[#008849] hover:bg-[#006f3c] text-white font-bold text-base flex justify-center items-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008849]"><Lock className="w-4 h-4 shrink-0"/>{paymentBusy?'Abrindo pagamento…':`Continuar para pagamento — ${money(total)}`}</button>
+              {paymentSession ? <EmbeddedPayment key={paymentSession.orderId} session={paymentSession} onReset={resetPayment} onBegin={beginPaymentSubmission} onUnlock={unlockPayment} /> : (
+              <button type="button" disabled={paymentBusy} onClick={() => void handlePayment()} className="w-full min-h-13 py-4 px-3 rounded-md bg-[#008849] hover:bg-[#006f3c] text-white font-bold text-base flex justify-center items-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008849]"><Lock className="w-4 h-4 shrink-0"/>{paymentBusy?'Abrindo pagamento…':`Continuar para pagamento — ${money(total)}`}</button>
               )}
               <p className="flex items-center justify-center gap-1.5 text-xs text-[#666970]"><ShieldCheck className="w-4 h-4 text-[#008849] shrink-0"/> Pagamento processado pelo Mercado Pago</p>
             </aside>
