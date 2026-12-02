@@ -47,7 +47,7 @@ type Step =
 
 export default function App() {
   // Quiz State
-  const isSalesEntry = new URLSearchParams(window.location.search).get('oferta') === '1';
+  const isSalesEntry = /^\/oferta\/?$/.test(window.location.pathname) || new URLSearchParams(window.location.search).get('oferta') === '1';
   const [currentStep, setCurrentStep] = useState<Step>(() => isSalesEntry ? 'sales' : 'welcome');
   const [answers, setAnswers] = useState({
     q1: '', // Quanto tempo você costuma ter entre uma saída e a próxima chegada?
