@@ -44,9 +44,11 @@ function loadSdk() {
 
 const isPending = (status: string) => ['pending', 'in_process', 'authorized', 'in_mediation'].includes(status);
 
-export default function EmbeddedPayment({ session, onReset }: {
+export default function EmbeddedPayment({ session, onReset, onBegin, onUnlock }: {
   session: PaymentSession;
   onReset: () => void;
+  onBegin?: (orderId: string) => boolean;
+  onUnlock?: (orderId: string) => void;
 }) {
   const [result, setResult] = useState<PaymentResult>();
   const [loading, setLoading] = useState(true);
@@ -57,6 +59,8 @@ export default function EmbeddedPayment({ session, onReset }: {
   const submittedBody = useRef<string | undefined>(undefined);
   const busy = useRef(false);
   const orderUrl = '/pedido/' + session.orderId;
+  const paymentContainer = 'temporada-payment-' + session.orderId;
+  const statusContainer = 'temporada-status-' + session.orderId;
 
   useEffect(() => {
     let active = true;
@@ -69,10 +73,10 @@ export default function EmbeddedPayment({ session, onReset }: {
       if (!MercadoPago) throw new Error('SDK indisponível');
       controller = await new MercadoPago(session.publicKey, { locale: 'pt-BR' }).bricks().create(
         'payment',
-        'temporada-payment-brick',
+        paymentContainer,
         {
           initialization: { amount: session.amount },
-          customization: { paymentMethods: { creditCard: 'all', prepaidCard: 'all', bankTransfer: 'all' } },
+          customization: { paymentMethods: { creditCard: 'all', prepaidCard: 'all', bankTransfer: 'all' }, visual: { defaultPaymentOption: { creditCardForm: true } } },
           callbacks: {
             onReady: () => { if (active) setLoading(false); },
             onError: () => {
@@ -81,7 +85,7 @@ export default function EmbeddedPayment({ session, onReset }: {
               setError(previous => previous || 'O formulário encontrou um erro. Confira os dados e tente novamente.');
             },
             onSubmit: async ({ formData }: { formData: object }) => {
-              if (busy.current) return;
+              if (!active || busy.current || (onBegin && !onBegin(session.orderId))) throw new Error('O pedido foi atualizado. Confira o total antes de pagar.');
               busy.current = true;
               setSubmitting(true);
               setError('');
@@ -94,7 +98,7 @@ export default function EmbeddedPayment({ session, onReset }: {
                 });
                 const data = await response.json();
                 if (!response.ok) {
-                  if (response.status === 422) submittedBody.current = undefined;
+                  if (response.status === 422) { submittedBody.current = undefined; onUnlock?.(session.orderId); }
                   throw new Error(data.error || 'Não foi possível confirmar o envio. Tente novamente.');
                 }
                 submittedBody.current = undefined;
@@ -141,7 +145,7 @@ export default function EmbeddedPayment({ session, onReset }: {
       if (!MercadoPago) return;
       controller = await new MercadoPago(session.publicKey, { locale: 'pt-BR' }).bricks().create(
         'statusScreen',
-        'temporada-status-brick',
+        statusContainer,
         {
           initialization: { paymentId, ...(challenge ? { additionalInfo: challenge } : {}) },
           callbacks: {
@@ -190,8 +194,8 @@ export default function EmbeddedPayment({ session, onReset }: {
     <div className="space-y-3" aria-busy={loading && !result}>
       {loading && !result && <p role="status" className="text-sm text-[#666970]">Carregando Pix e cartão…</p>}
       {error && <p role="alert" className="rounded-md bg-[#fff2f2] p-3 text-sm text-[#9c2424]">{error}</p>}
-      <div id="temporada-payment-brick" hidden={!!result} />
-      {paymentId && <div id="temporada-status-brick" />}
+      <div id={paymentContainer} hidden={!!result} />
+      {paymentId && <div id={statusContainer} />}
       {result?.status === 'approved' && (
         <a className="block rounded-md bg-[#008849] p-3 text-center font-bold text-white" href={orderUrl + '/ativar'}>Criar senha e acessar meus materiais</a>
       )}
