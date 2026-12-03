@@ -293,8 +293,8 @@ export default function App() {
             <section className="space-y-4">
               <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
                 <div className="flex gap-4 items-center">
-                  <img src="/assets/kit-completo.webp" alt="Kit Aluguel por Temporada Ágil" className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded border border-[#eeeeef]" />
-                  <div className="min-w-0 flex-1"><h2 className="font-bold text-base sm:text-lg">Aluguel por Temporada Ágil</h2><p className="text-sm text-[#666970] mt-1">Kit completo + Guia da Hospedagem 5 Estrelas</p><p className="font-bold text-[#292b32] mt-2">{money(BASE_PRICE)}</p><p className="text-xs text-[#666970] mt-1">Pagamento único</p></div>
+                  <img src="/assets/kit-completo.webp" alt="Kit do Anfitrião" className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded border border-[#eeeeef]" />
+                  <div className="min-w-0 flex-1"><h2 className="font-bold text-base sm:text-lg">Kit do Anfitrião</h2><p className="text-sm text-[#666970] mt-1">Kit completo + Guia da Hospedagem 5 Estrelas</p><p className="font-bold text-[#292b32] mt-2">{money(BASE_PRICE)}</p><p className="text-xs text-[#666970] mt-1">Pagamento único</p></div>
                 </div>
               </div>
               <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
@@ -345,7 +345,7 @@ export default function App() {
             </aside>
           </div>
         </main>
-        <footer className="text-center text-xs text-[#666970] py-6 px-4">Aluguel por Temporada Ágil · 2026</footer>
+        <footer className="text-center text-xs text-[#666970] py-6 px-4">Kit do Anfitrião · 2026</footer>
       </div>
     );
   }
@@ -406,7 +406,7 @@ export default function App() {
               <div className="space-y-6 text-center py-2 animate-fadeIn">
                 <div className="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-500/30 text-teal-300 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase">
                   <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-                  Aluguel por Temporada Ágil
+                  Kit do Anfitrião
                 </div>
 
                 <div className="space-y-3">
@@ -877,7 +877,7 @@ export default function App() {
                     <p className="font-bold text-amber-300">Chega de preparar tudo na correria. Tenha um padrão para cada troca.</p>
                   </section>
                   <section className="rounded-2xl bg-teal-950/60 border border-teal-700 p-4 sm:p-6 space-y-4 text-center">
-                    <h2 className="text-2xl font-black">Conheça o Aluguel por Temporada Ágil</h2>
+                    <h2 className="text-2xl font-black">Conheça o Kit do Anfitrião</h2>
                     <img src="/assets/kit-completo.webp" alt="Mockup ilustrativo do kit completo" loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl"/>
                     <p className="text-sm text-slate-300">Organize a troca de hóspedes com materiais práticos, do preparo à conferência final.</p>
                     <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['PDF imprimível completo','Modelos editáveis no navegador','Checklist por cômodo','Ficha de conferência e WhatsApp'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
@@ -924,7 +924,7 @@ export default function App() {
 
       {/* Footer info */}
       <footer className="border-t border-teal-900/60 bg-teal-950/90 py-3 px-4 text-center text-xs text-teal-400/70">
-        <p>Missão Imóvel Pronto © 2026 · Kit da Troca de Hóspedes para Aluguel por Temporada</p>
+        <p>Kit do Anfitrião © 2026 · Kit da Troca de Hóspedes para Aluguel por Temporada</p>
       </footer>
 
       {giftPreview && <div role="dialog" aria-modal="true" aria-label="Presente desbloqueado" className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4"><div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-slate-900 border border-teal-700 rounded-2xl p-5 space-y-4"><div className="flex justify-between items-center"><h2 className="font-bold">{giftPreview===1?'Checklist de Bolso':'Mensagem pronta para WhatsApp'}</h2><button aria-label="Fechar" onClick={()=>setGiftPreview(null)} className="p-2">✕</button></div>{giftPreview===1 ? ['Separar o enxoval limpo.','Repor papel higiênico, sabonete e sacos de lixo.','Testar a chave ou o código de acesso.','Confirmar horário e instruções de chegada.'].map((item,i)=><label key={item} className="flex gap-2 text-sm"><input type="checkbox" checked={!!checkedItems[i]} onChange={()=>toggleCheck(i)}/>{item}</label>) : <><p className="text-sm bg-slate-950 rounded-xl p-3">{whatsappText}</p><button onClick={handleCopyMessage} className="w-full rounded-xl py-3 bg-teal-700 font-bold">{copiedMessage?'Copiado!':'Copiar mensagem'}</button></>}<button onClick={()=>setGiftPreview(null)} className="w-full rounded-xl py-3 border border-teal-600">Voltar à oferta</button></div></div>}
