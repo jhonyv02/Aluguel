@@ -305,6 +305,14 @@ export default function App() {
                     const selected = selectedBumps.includes(b.id);
                     return (
                       <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${orderLocked ? 'opacity-75' : ''}`}>
+                        <img
+                          src={`/assets/order-bumps/${b.id}.webp`}
+                          alt={`Mockup ilustrativo de ${b.title}`}
+                          width={640}
+                          height={640}
+                          decoding="async"
+                          className="mx-auto mb-3 block h-auto w-full max-w-[240px] sm:max-w-[280px] pointer-events-none"
+                        />
                         <div className="flex items-start gap-3">
                           <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>changeBump(b.id,e.target.checked)} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
                           <div className="min-w-0 flex-1">
