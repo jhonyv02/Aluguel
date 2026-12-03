@@ -304,22 +304,22 @@ export default function App() {
                   {BUMPS.map(b => {
                     const selected = selectedBumps.includes(b.id);
                     return (
-                      <label key={b.id} className={`block rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${orderLocked ? 'opacity-75' : ''}`}>
+                      <label key={b.id} className={`flex items-start gap-3 rounded-md border p-3 sm:p-4 transition-colors cursor-pointer ${selected ? 'border-[#008849] bg-[#f0faf4]' : 'border-[#e3d8a3] bg-[#fffcf0]'} ${orderLocked ? 'opacity-75' : ''}`}>
                         <img
                           src={`/assets/order-bumps/${b.id}.webp`}
                           alt={`Mockup ilustrativo de ${b.title}`}
                           width={640}
                           height={640}
                           decoding="async"
-                          className="mx-auto mb-3 block h-auto w-full max-w-[240px] sm:max-w-[280px] pointer-events-none"
+                          className="pointer-events-none block h-auto w-16 shrink-0 sm:w-24"
                         />
-                        <div className="flex items-start gap-3">
-                          <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>changeBump(b.id,e.target.checked)} className="w-5 h-5 mt-0.5 accent-[#008849] shrink-0" />
-                          <div className="min-w-0 flex-1">
-                            <p className="font-bold text-sm sm:text-base">{b.icon} {b.title}</p>
-                            <p className="text-sm text-[#555860] leading-relaxed mt-1">{b.description}</p>
-                            <p className="text-xs text-[#666970] mt-1">{b.format}</p>
-                            <p className="font-bold text-sm text-[#008849] mt-2">{selected?'Adicionado':'Sim, quero adicionar'} · + {money(b.price)}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-sm sm:text-base">{b.icon} {b.title}</p>
+                          <p className="text-sm text-[#555860] leading-relaxed mt-1">{b.description}</p>
+                          <p className="text-xs text-[#666970] mt-1">{b.format}</p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <input type="checkbox" disabled={orderLocked} checked={selected} onChange={e=>changeBump(b.id,e.target.checked)} className="w-5 h-5 accent-[#008849] shrink-0" />
+                            <span className="font-bold text-sm text-[#008849]">{selected?'Adicionado':'Sim, quero adicionar'} · + {money(b.price)}</span>
                           </div>
                         </div>
                       </label>
