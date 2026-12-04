@@ -288,6 +288,7 @@ export default function App() {
           </div>
         </header>
         <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-9">
+        <style>{`@keyframes gift-reveal { 0% { opacity: 0; transform: scale(.25); } 65% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }`}</style>
           <div className="mb-5"><h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Finalizar compra</h1><p className="text-sm text-[#666970] mt-1">Revise seu pedido e escolha como pagar.</p></div>
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
             <section className="space-y-4">
@@ -413,42 +414,18 @@ export default function App() {
                     Sua Reputação Está em Chamas
                   </h2>
                   <img
-                    src="/assets/troca-hospedes.svg"
+                    src="/assets/troca-hospedes-horizontal.svg"
                     alt="Mãos segurando uma chave e um checklist amassado durante a troca de hóspedes"
-                    width={540}
-                    height={675}
+                    width={800}
+                    height={450}
                     fetchPriority="high"
-                    className="mx-auto h-auto w-full max-w-56 rounded-xl sm:max-w-64"
+                    className="mx-auto h-auto w-full rounded-xl"
                   />
                   <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
                     Sai às 11, chega às 15. Errou? Você paga. Reembolso, 1 estrela e fim do Superhost. No controle ou no caos?
                   </p>
                 </div>
 
-                {/* Illustrative Preview Box */}
-                <div className="bg-teal-950/60 border border-teal-800/60 rounded-2xl p-4 text-left space-y-3 shadow-inner">
-                  <div className="flex items-center justify-between text-xs text-teal-300 font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <FileText className="w-4 h-4 text-teal-400" /> Prévia ilustrativa do Kit
-                    </span>
-                    <span className="bg-teal-900/80 text-teal-200 px-2 py-0.5 rounded text-[10px] border border-teal-700/50">2 presentes inclusos</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    {[
-                      { src: '/assets/checklist.webp', title: 'Presente 1', name: 'Checklist de Bolso' },
-                      { src: '/assets/whatsapp.webp', title: 'Presente 2', name: 'Mensagem WhatsApp' },
-                    ].map((gift, index) => (
-                      <div key={gift.src} className="min-w-0 text-center">
-                        <div className="quiz-gift-preview mx-auto">
-                          <img src={gift.src} alt={gift.name} width={760} height={700} decoding="async"
-                            className={`quiz-gift-art h-full w-full object-contain ${index === 1 ? 'quiz-gift-delay' : ''}`} />
-                        </div>
-                        <p className="text-xs font-bold text-amber-300 mt-2">{gift.title}</p>
-                        <p className="text-xs text-slate-200 leading-tight mt-1">{gift.name}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
 
                 <button
                   onClick={() => {
@@ -491,6 +468,8 @@ export default function App() {
                         playClickSound();
                         setAnswers(prev => ({ ...prev, q1: option }));
                         setCurrentStep('gift1_ready');
+                        playPopSound();
+                        confetti({ particleCount: 90, spread: 95, origin: { y: 0.45 }, disableForReducedMotion: true });
                       }}
                       className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between group ${
                         answers.q1 === option
@@ -520,7 +499,7 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">✨ Pergunta respondida com sucesso!</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    🎁 PRESENTE 1 DESBLOQUEADO: Checklist de Bolso Essencial
+                    🎉 Você ganhou o Checklist de Bolso!
                   </h2>
                   <p className="text-sm text-slate-300 max-w-sm mx-auto">
                     Para quem não pode dar desculpa de "esqueci".
@@ -533,7 +512,7 @@ export default function App() {
                     alt="Kit de Checklist para Hospedagem" 
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto quiz-gift-art drop-shadow-xl"
+                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto motion-safe:animate-[gift-reveal_480ms_ease-out_both] drop-shadow-xl"
                   />
                 </div>
 
@@ -641,6 +620,8 @@ export default function App() {
                         playClickSound();
                         setAnswers(prev => ({ ...prev, q2: option }));
                         setCurrentStep('gift2_ready');
+                        playPopSound();
+                        confetti({ particleCount: 90, spread: 95, origin: { y: 0.45 }, disableForReducedMotion: true });
                       }}
                       className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between group ${
                         answers.q2 === option
@@ -666,7 +647,7 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-teal-400 tracking-wider uppercase">✨ Segunda etapa concluída!</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    ✨ ETAPA CONCLUÍDA. VOCÊ ACABOU DE DESBLOQUEAR O PRESENTE 2.
+                    🎉 Você ganhou as Mensagens Prontas para WhatsApp!
                   </h2>
                   <p className="text-sm text-slate-300 max-w-sm mx-auto">
                     Pare de digitar "Oi, tudo bem?" para cada hóspede.
@@ -677,7 +658,7 @@ export default function App() {
                   <img 
                     src="/assets/whatsapp.webp" 
                     alt="Mensagens Prontas para WhatsApp" 
-                    className="w-full h-auto object-contain max-h-64 sm:max-h-72 mx-auto quiz-gift-art drop-shadow-xl"
+                    className="w-full h-auto object-contain max-h-64 sm:max-h-72 mx-auto motion-safe:animate-[gift-reveal_480ms_ease-out_both] drop-shadow-xl"
                   />
                 </div>
 
