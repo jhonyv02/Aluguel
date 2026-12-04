@@ -413,8 +413,17 @@ export default function App() {
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                     Sua Reputação Está em Chamas
                   </h2>
+                  <img
+                    src="/assets/troca-hospedes.svg"
+                    alt="Mãos segurando uma chave e um checklist amassado durante a troca de hóspedes"
+                    width={540}
+                    height={675}
+                    fetchPriority="high"
+                    className="mx-auto h-auto w-full max-w-56 rounded-xl sm:max-w-64"
+                  />
                   <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
-                    <strong className="block mb-3 text-white">Hóspede saindo? Próximo chegando? Se você errar, paga a conta.</strong>Sai às 11h. Chega às 15h. Você tem 4 horas para limpar, checar, repor e testar. Se esquecer a toalha, se o Wi-Fi cair ou se a senha falhar, a culpa é sua. A 1 estrela é sua. O reembolso sai do seu bolso. O Superhost status desce.</p><p className="text-slate-300">Você está operando no escuro ou no controle?</p>
+                    Sai às 11, chega às 15. Errou? Você paga. Reembolso, 1 estrela e fim do Superhost. No controle ou no caos?
+                  </p>
                 </div>
 
                 {/* Illustrative Preview Box */}
