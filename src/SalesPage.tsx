@@ -1,36 +1,65 @@
 import React from 'react';
-import { ArrowRight, BookOpen, MessageCircle, SquareCheck, Table2, House } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, MessageCircle, Sparkles } from 'lucide-react';
 import { BASE_PRICE, money } from './offer';
-import './kit-anfitriao.css';
 import ProductPreview from './ProductPreview';
 
-const root = '/assets/kit-anfitriao/';
-const problems = [
-  ['mensagens', 'Mensagens repetitivas', 'Tenha modelos prontos para se comunicar com o hóspede em todas as etapas.'],
-  ['preparacao', 'Preparação do imóvel', 'Siga checklists práticos e prepare uma experiência melhor para o seu hóspede.'],
-  ['reservas', 'Organização de reservas', 'Use materiais simples para organizar entradas, saídas e conferências.'],
-];
 const materials = [
-  {image: 'guia', icon: BookOpen, title: 'Guia do Anfitrião', description: 'Orientações práticas para organizar o seu aluguel por temporada.'},
-  {image: 'celular', icon: MessageCircle, title: 'Modelos de Mensagens', description: 'Textos prontos para adaptar às instruções de chegada e saída.'},
-  {image: 'checklists', icon: SquareCheck, title: 'Checklists', description: 'Listas práticas para preparar, conferir e manter o imóvel em ordem.'},
-  {image: 'organizacao', icon: Table2, title: 'Materiais de Organização', description: 'Modelos de fichas e conferência para organizar a troca de hóspedes.'},
+  { Icon: ClipboardCheck, title: 'Checklist de limpeza e reposição', text: 'Passe de cômodo em cômodo e marque o que já foi limpo e o que precisa repor.' },
+  { Icon: Sparkles, title: 'Ficha de conferência', text: 'Faça a última revisão do imóvel antes de liberar a entrada do próximo hóspede.' },
+  { Icon: MessageCircle, title: 'Mensagens prontas para WhatsApp', text: 'Adapte as instruções de chegada e saída com os dados do seu imóvel.' },
 ];
-export default function SalesPage({onBuy}: {onBuy: () => void}) {
-  const cta = (extra = '') => <button type="button" className={'ka-cta '+extra} onClick={onBuy}>QUERO MEU KIT POR {money(BASE_PRICE)} <ArrowRight aria-hidden="true" size={27}/></button>;
-  return <main className="ka-page">
-    <section className="ka-hero" aria-labelledby="ka-title">
-      <div className="ka-hero-inner">
-        <h1 className="ka-sr-only" id="ka-title">Alugue por temporada com mais organização e menos dor de cabeça.</h1>
-        <div className="ka-desktop-heading"><img src={root+'hero-desktop.webp'} alt="Kit do Anfitrião: mockup dos materiais de aluguel por temporada" fetchPriority="high" width="1024" height="536"/></div>
-        <div className="ka-mobile-heading"><div className="ka-brand"><House size={38} strokeWidth={1.7} aria-hidden="true"/><div><strong>Kit do Anfitrião</strong><small>ALUGUEL POR TEMPORADA</small></div></div><p className="ka-mobile-title" aria-hidden="true">Alugue por temporada com mais organização e menos dor de cabeça.</p><img src={root+'hero-mobile.webp'} alt="Mockup dos materiais do kit" width="1024" height="300" fetchPriority="high"/></div>
-        <div className="ka-hero-copy"><p>Materiais prontos para facilitar a rotina de quem aluga pelo <strong>Airbnb, Booking ou WhatsApp.</strong></p>{cta()}<p className="ka-payment">Pagamento único · Acesso digital</p></div>
-      </div>
-    </section>
-    <section className="ka-problems"><div className="ka-inner"><h2>Chega de improvisar a cada reserva.</h2><div className="ka-problem-grid">{problems.map(([image,title,description]) => <article className="ka-problem" key={image}><img src={root+image+'.webp'} alt="" loading="lazy"/><div><h3>{title}</h3><p>{description}</p></div></article>)}</div></div></section>
-    <section className="ka-materials ka-inner"><h2>Veja o que você vai receber.</h2><div className="ka-material-grid">{materials.map(({image,icon:Icon,title,description}) => <article className="ka-material" key={image}><img src={root+image+'.webp'} alt="" loading="lazy"/><h3><Icon size={25} strokeWidth={2} aria-hidden="true"/>{title}</h3><p>{description}</p></article>)}</div><p className="ka-note">Imagens ilustrativas dos materiais. Planilha de lucro e outros adicionais são opcionais, vendidos separadamente.</p></section>
-    <ProductPreview />
-    <section className="ka-offer-wrap"><div className="ka-offer"><img src={root+'quarto.webp'} alt="Quarto de hospedagem preparado para receber hóspedes" loading="lazy"/><div className="ka-offer-copy"><h2>Kit completo — <span>{money(BASE_PRICE)}</span></h2><p>Tudo o que você precisa para organizar seu aluguel por temporada com mais praticidade.</p>{cta('ka-cta-light')}<p className="ka-payment">Pagamento único · Acesso digital</p></div></div></section>
-    <footer className="ka-footer"><a href="/login">Já comprou? Acesse seus materiais.</a><span>Kit do Anfitrião · Produto digital</span></footer>
-  </main>;
+
+export default function SalesPage({ onBuy }: { onBuy: () => void }) {
+  const price = money(BASE_PRICE);
+  const buyButton = (
+    <button type="button" onClick={onBuy} className="inline-flex min-h-14 w-full max-w-sm cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#eabc68] px-6 py-4 font-bold text-[#132d28] hover:bg-[#f8cf85] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+      Quero meu kit por {price} <ArrowRight size={20} aria-hidden="true" />
+    </button>
+  );
+
+  return (
+    <main className="bg-[#faf7ef] text-[#17382f]">
+      <section className="bg-[#102e28] px-5 pb-14 pt-10 text-center text-white sm:px-8 sm:pb-20 sm:pt-14" aria-labelledby="offer-heading">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-sm font-semibold text-[#eabc68]">Kit do Anfitrião</p>
+          <h1 id="offer-heading" className="mx-auto mt-4 max-w-[19ch] text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+            Um hóspede sai. O próximo já está chegando.
+          </h1>
+          <img src="/assets/kit-anfitriao/hero-mobile.webp" alt="Prévia do Kit do Anfitrião com guias, checklists e mensagens" width={1024} height={300} fetchPriority="high" className="mx-auto mt-8 h-auto w-full max-w-4xl rounded-2xl" />
+          <p className="mx-auto mb-6 mt-8 max-w-xl text-base leading-relaxed text-[#e2ece5] sm:text-xl">
+            Confira a limpeza, a reposição e as instruções de chegada com materiais prontos para a troca de hóspedes.
+          </p>
+          {buyButton}
+          <p className="mt-3 text-sm text-[#d5e1d9]">Pagamento único · Acesso digital</p>
+        </div>
+      </section>
+
+      <ProductPreview />
+
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="materials-heading">
+        <h2 id="materials-heading" className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">O que você usa entre uma reserva e outra</h2>
+        <ul className="mt-8 grid gap-5 sm:grid-cols-3">
+          {materials.map(({ Icon, title, text }) => (
+            <li key={title} className="rounded-2xl border border-[#dbe2d8] bg-white p-6">
+              <Icon size={26} aria-hidden="true" />
+              <h3 className="mb-2 mt-4 text-lg font-bold">{title}</h3>
+              <p className="leading-relaxed text-[#41574f]">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="buy-heading">
+        <div className="rounded-3xl bg-[#102e28] px-6 py-10 text-center text-white sm:p-14">
+          <h2 id="buy-heading" className="text-3xl font-semibold">Kit do Anfitrião</h2>
+          <p className="mx-auto mb-6 mt-4 max-w-md leading-relaxed text-[#e2ece5]">Materiais digitais para quem recebe hóspedes pelo Airbnb, Booking ou WhatsApp.</p>
+          {buyButton}
+          <p className="mt-3 text-sm text-[#d5e1d9]">Pagamento único · Adicionais opcionais no checkout</p>
+        </div>
+      </section>
+      <footer className="border-t border-[#dbe2d8] px-5 py-6 text-center text-sm">
+        <a href="/login" className="underline underline-offset-4">Já comprou? Acesse seus materiais.</a>
+      </footer>
+    </main>
+  );
 }
