@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Quiz: transparent gift previews and lightweight, GPU-friendly animation. */
+.quiz-gift-preview { height: clamp(95px, 28vw, 174px); }
+.quiz-gift-art { animation: quizGiftReveal .5s ease-out both, quizGiftFloat 3s ease-in-out .5s infinite; background: transparent; filter: drop-shadow(0 8px 12px rgb(0 0 0 / .25)); }
+.quiz-gift-delay { animation-delay: .14s, .64s; }
+@keyframes quizGiftReveal { from { opacity: 0; scale: .88; } to { opacity: 1; scale: 1; } }
+@keyframes quizGiftFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.quiz-gift-button { position: relative; isolation: isolate; overflow: hidden; }
+.quiz-gift-button::after { content: ""; position: absolute; inset: 0; width: 35%; background: linear-gradient(110deg, transparent, rgb(255 255 255 / .35), transparent); transform: translateX(-130%) skewX(-18deg); animation: quizGiftShine 3s ease-in-out infinite; pointer-events: none; }
+@keyframes quizGiftShine { 0%, 30% { transform: translateX(-130%) skewX(-18deg); } 70%, 100% { transform: translateX(410%) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .quiz-gift-art, .quiz-gift-button::after { animation: none; } }

@@ -433,26 +433,20 @@ export default function App() {
                     </span>
                     <span className="bg-teal-900/80 text-teal-200 px-2 py-0.5 rounded text-[10px] border border-teal-700/50">2 presentes inclusos</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="bg-slate-900/80 border border-teal-900/80 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-200">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                        <Gift className="w-4 h-4" />
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    {[
+                      { src: '/assets/checklist.webp', title: 'Presente 1', name: 'Checklist de Bolso' },
+                      { src: '/assets/whatsapp.webp', title: 'Presente 2', name: 'Mensagem WhatsApp' },
+                    ].map((gift, index) => (
+                      <div key={gift.src} className="min-w-0 text-center">
+                        <div className="quiz-gift-preview mx-auto">
+                          <img src={gift.src} alt={gift.name} width={760} height={700} decoding="async"
+                            className={`quiz-gift-art h-full w-full object-contain ${index === 1 ? 'quiz-gift-delay' : ''}`} />
+                        </div>
+                        <p className="text-xs font-bold text-amber-300 mt-2">{gift.title}</p>
+                        <p className="text-xs text-slate-200 leading-tight mt-1">{gift.name}</p>
                       </div>
-                      <div>
-                        <p className="font-bold text-teal-100">Presente 1</p>
-                        <p className="text-[11px] text-slate-400">Checklist de Bolso</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-slate-900/80 border border-teal-900/80 rounded-xl p-3 flex items-center gap-2.5 text-xs text-slate-200">
-                      <div className="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
-                        <Gift className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-teal-100">Presente 2</p>
-                        <p className="text-[11px] text-slate-400">Mensagem WhatsApp</p>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 
@@ -539,7 +533,7 @@ export default function App() {
                     alt="Kit de Checklist para Hospedagem" 
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto animate-fadeIn drop-shadow-xl"
+                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto quiz-gift-art drop-shadow-xl"
                   />
                 </div>
 
@@ -550,7 +544,7 @@ export default function App() {
                     confetti({ particleCount: 100, spread: 90, origin: { y: 0.6 }, disableForReducedMotion: true });
                     setCurrentStep('gift1_open');
                   }}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-amber-950/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base"
+                  className="quiz-gift-button w-full py-4 px-6 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-amber-950/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base"
                 >
                   <Gift className="w-5 h-5" />
                   <span>Abrir meu presente</span>
@@ -581,7 +575,7 @@ export default function App() {
                     alt="Kit de Checklist para Hospedagem Completo" 
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-auto object-contain max-h-96 sm:max-h-[460px] mx-auto animate-fadeIn drop-shadow-2xl"
+                    className="w-full h-auto object-contain max-h-96 sm:max-h-[460px] mx-auto quiz-gift-art drop-shadow-2xl"
                   />
                 </div>
 
@@ -617,9 +611,9 @@ export default function App() {
                     playClickSound();
                     setCurrentStep('q2');
                   }}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
+                  className="quiz-gift-button w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
                 >
-                  <span>Continuar Missão</span>
+                  <span>Pegar meu presente e continuar</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
@@ -683,7 +677,7 @@ export default function App() {
                   <img 
                     src="/assets/whatsapp.webp" 
                     alt="Mensagens Prontas para WhatsApp" 
-                    className="w-full h-auto object-contain max-h-64 sm:max-h-72 mx-auto animate-fadeIn drop-shadow-xl"
+                    className="w-full h-auto object-contain max-h-64 sm:max-h-72 mx-auto quiz-gift-art drop-shadow-xl"
                   />
                 </div>
 
@@ -694,7 +688,7 @@ export default function App() {
                     confetti({ particleCount: 100, spread: 90, origin: { y: 0.6 }, disableForReducedMotion: true });
                     setCurrentStep('gift2_open');
                   }}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-teal-950/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base"
+                  className="quiz-gift-button w-full py-4 px-6 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-teal-950/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base"
                 >
                   <Gift className="w-5 h-5" />
                   <span>Abrir meu presente</span>
@@ -725,7 +719,7 @@ export default function App() {
                     alt="Mensagens Prontas para WhatsApp" 
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto animate-fadeIn drop-shadow-2xl"
+                    className="w-full h-auto object-contain max-h-72 sm:max-h-80 mx-auto quiz-gift-art drop-shadow-2xl"
                   />
                 </div>
 
@@ -769,9 +763,9 @@ export default function App() {
                     playClickSound();
                     setCurrentStep('q3');
                   }}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
+                  className="quiz-gift-button w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
                 >
-                  <span>Ir para a Última Missão</span>
+                  <span>Pegar meu presente e continuar</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
