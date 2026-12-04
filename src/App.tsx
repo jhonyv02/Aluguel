@@ -288,7 +288,6 @@ export default function App() {
           </div>
         </header>
         <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-9">
-        <style>{`@keyframes gift-reveal { 0% { opacity: 0; transform: scale(.25); } 65% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }`}</style>
           <div className="mb-5"><h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Finalizar compra</h1><p className="text-sm text-[#666970] mt-1">Revise seu pedido e escolha como pagar.</p></div>
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
             <section className="space-y-4">
@@ -401,6 +400,7 @@ export default function App() {
           <div className="bg-slate-900/90 border border-teal-800/50 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all duration-300">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-emerald-400 to-teal-400"></div>
 
+        <style>{`@keyframes gift-reveal { 0% { opacity: 0; transform: scale(.25); } 65% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }`}</style>
             {/* 1. ABERTURA */}
             {currentStep === 'welcome' && (
               <div className="space-y-6 text-center py-2 animate-fadeIn">
