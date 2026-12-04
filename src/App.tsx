@@ -293,8 +293,8 @@ export default function App() {
             <section className="space-y-4">
               <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
                 <div className="flex gap-4 items-center">
-                  <img src="/assets/kit-completo.webp" alt="Kit do Anfitrião" className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded border border-[#eeeeef]" />
-                  <div className="min-w-0 flex-1"><h2 className="font-bold text-base sm:text-lg">Kit do Anfitrião</h2><p className="text-sm text-[#666970] mt-1">Kit completo + Guia da Hospedagem 5 Estrelas</p><p className="font-bold text-[#292b32] mt-2">{money(BASE_PRICE)}</p><p className="text-xs text-[#666970] mt-1">Pagamento único</p></div>
+                  <img src="/assets/kit-completo.webp" alt="Kit Troca de Hóspedes" className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded border border-[#eeeeef]" />
+                  <div className="min-w-0 flex-1"><h2 className="font-bold text-base sm:text-lg">Kit Troca de Hóspedes</h2><p className="text-sm text-[#666970] mt-1">Kit completo + Guia da Hospedagem 5 Estrelas</p><p className="font-bold text-[#292b32] mt-2">{money(BASE_PRICE)}</p><p className="text-xs text-[#666970] mt-1">Pagamento único</p></div>
                 </div>
               </div>
               <div className="bg-white border border-[#e0e0e2] rounded-lg p-4 sm:p-5">
@@ -345,7 +345,7 @@ export default function App() {
             </aside>
           </div>
         </main>
-        <footer className="text-center text-xs text-[#666970] py-6 px-4">Kit do Anfitrião · 2026</footer>
+        <footer className="text-center text-xs text-[#666970] py-6 px-4">Kit Troca de Hóspedes · 2026</footer>
       </div>
     );
   }
@@ -353,7 +353,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 text-slate-100 font-sans flex flex-col justify-between selection:bg-teal-500 selection:text-white">
       {/* Main Content Area */}
-      <nav className="w-full max-w-3xl mx-auto flex justify-end gap-4 px-4 pt-3 text-xs sm:text-sm"><a href="/presentes" className="text-teal-200 hover:text-white">Presentes</a><a href="/login" className="inline-flex items-center gap-1.5 text-teal-100 hover:text-white"><Lock className="w-4 h-4"/> Área de membros</a></nav>
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div className={`w-full ${currentStep === 'result' ? 'max-w-3xl' : 'max-w-xl'}`}>
           
@@ -406,7 +405,7 @@ export default function App() {
               <div className="space-y-6 text-center py-2 animate-fadeIn">
                 <div className="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-500/30 text-teal-300 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase">
                   <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-                  Kit do Anfitrião
+                  Kit Troca de Hóspedes
                 </div>
 
                 <div className="space-y-3">
@@ -885,7 +884,7 @@ export default function App() {
                     <p className="font-bold text-amber-300">Chega de preparar tudo na correria. Tenha um padrão inquebrável para cada troca.</p>
                   </section>
                   <section className="rounded-2xl bg-teal-950/60 border border-teal-700 p-4 sm:p-6 space-y-4 text-center">
-                    <h2 className="text-2xl font-black">📦 Conheça o KIT DO ANFITRIÃO PRO</h2><p className="font-bold">Do Caos ao Controle Total.</p>
+                    <h2 className="text-2xl font-black">📦 Conheça o KIT TROCA DE HÓSPEDES</h2><p className="font-bold">Do Caos ao Controle Total.</p>
                     <img src="/assets/kit-completo.webp" alt="Mockup ilustrativo do kit completo" loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl"/>
                     <p className="text-sm text-slate-300">Mockup Ilustrativo do Kit Completo Organize a operação, elimine erros e suba o preço da sua diária.</p><p className="font-bold">O que está dentro:</p>
                     <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['📄 PDF Imprimível Completo: Para a parede da cozinha ou tablet.','📝 Modelos Editáveis: Personalize para o SEU imóvel.','🚪 Checklist por Cômodo: Quarto a Quarto, Item a Item.','📱 Ficha de Conferência + WhatsApp: Comunicação profissional.'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
@@ -932,7 +931,7 @@ export default function App() {
 
       {/* Footer info */}
       <footer className="border-t border-teal-900/60 bg-teal-950/90 py-3 px-4 text-center text-xs text-teal-400/70">
-        <p>Kit do Anfitrião © 2026 · A Ferramenta para quem não aceita falhas.</p>
+        <p>Kit Troca de Hóspedes © 2026 · A Ferramenta para quem não aceita falhas.</p>
       </footer>
 
       {giftPreview && <div role="dialog" aria-modal="true" aria-label="Presente desbloqueado" className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4"><div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-slate-900 border border-teal-700 rounded-2xl p-5 space-y-4"><div className="flex justify-between items-center"><h2 className="font-bold">{giftPreview===1?'Checklist de Bolso':'Mensagem pronta para WhatsApp'}</h2><button aria-label="Fechar" onClick={()=>setGiftPreview(null)} className="p-2">✕</button></div>{giftPreview===1 ? ['Separar o enxoval limpo.','Repor papel higiênico, sabonete e sacos de lixo.','Testar a chave ou o código de acesso.','Confirmar horário e instruções de chegada.'].map((item,i)=><label key={item} className="flex gap-2 text-sm"><input type="checkbox" checked={!!checkedItems[i]} onChange={()=>toggleCheck(i)}/>{item}</label>) : <><p className="text-sm bg-slate-950 rounded-xl p-3">{whatsappText}</p><button onClick={handleCopyMessage} className="w-full rounded-xl py-3 bg-teal-700 font-bold">{copiedMessage?'Copiado!':'Copiar mensagem'}</button></>}<button onClick={()=>setGiftPreview(null)} className="w-full rounded-xl py-3 border border-teal-600">Voltar à oferta</button></div></div>}
