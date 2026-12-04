@@ -50,9 +50,9 @@ export default function App() {
   const isSalesEntry = /^\/oferta\/?$/.test(window.location.pathname) || new URLSearchParams(window.location.search).get('oferta') === '1';
   const [currentStep, setCurrentStep] = useState<Step>(() => isSalesEntry ? 'sales' : 'welcome');
   const [answers, setAnswers] = useState({
-    q1: '', // Quanto tempo você costuma ter entre uma saída e a próxima chegada?
-    q2: '', // Quem costuma deixar o imóvel pronto?
-    q3: ''  // O que mais dá trabalho na troca de hóspedes?
+    q1: '',
+    q2: '',
+    q3: ''
   });
   
   // Interactive features state
@@ -168,7 +168,7 @@ export default function App() {
   };
 
   // Copy WhatsApp message
-  const whatsappText = "Oi, [nome]! Sua chegada está marcada para [data], a partir das [horário]. O endereço é [endereço]. Para entrar, siga estas instruções: [instruções]. Se precisar de ajuda no caminho, me chama por aqui.";
+  const whatsappText = "Oi, [Nome]. Chegada: [Data/Hora]. Endereço: [Link]. Acesso: [Instruções]. Se travar, me chama aqui. Sem surpresas.";
   
   const handleCopyMessage = () => {
     navigator.clipboard.writeText(whatsappText);
@@ -411,10 +411,10 @@ export default function App() {
 
                 <div className="space-y-3">
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
-                    Sai um hóspede de manhã e entra outro à tarde?
+                    Pare de Arriscar Sua Reputação (E Seu Dinheiro) na Hora da Troca
                   </h2>
                   <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
-                    Responda 3 perguntas, descubra o que conferir primeiro e abra 2 presentes para usar na próxima reserva.
+                    Sai um hóspede às 11h. O próximo chega às 15h. Você tem 4 horas para limpar, checar, repor e testar tudo. Se errar, a culpa é sua. A 1 estrela é sua. O reembolso é seu bolso.</p><p className="text-slate-300">Este é o seu momento de verdade. Você vai continuar voando às cegas ou vai dominar a operação?</p><p className="font-bold text-teal-300">🚀 Iniciar Agora (Sem Spam, Só Resultado)
                   </p>
                 </div>
 
@@ -456,13 +456,13 @@ export default function App() {
                   }}
                   className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 hover:shadow-teal-800/60 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base group"
                 >
-                  <span>Começar minha missão</span>
+                  <span>Começar Minha Missão de Sobrevivência</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <p className="text-[11px] text-slate-400 flex items-center justify-center gap-1.5 pt-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
-                  Sem cadastro de e-mail ou WhatsApp necessário para testar
+                  Sem cadastro. Sem enrolação.
                 </p>
               </div>
             )}
@@ -473,7 +473,7 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-teal-400 tracking-wider uppercase">Passo 1 de 3</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    Quanto tempo você costuma ter entre uma saída e a próxima chegada?
+                    <span className="block mb-2">Passo 1: Qual é o seu nível de caos?</span>Quanto tempo você tem entre uma saída e a chegada?
                   </h2>
                 </div>
 
@@ -497,7 +497,7 @@ export default function App() {
                           : 'bg-slate-950/40 border-teal-900/60 hover:border-teal-700 text-slate-200 hover:bg-slate-900/80'
                       }`}
                     >
-                      <span className="font-medium text-sm sm:text-base">{option}</span>
+                      <span className="font-medium text-sm sm:text-base">{["Até 3 horas (Pânico total)","Mais de 3 horas (Ainda dá tempo de se ferrar)","Um dia ou mais (Achei que tinha tempo, mas errei)","Depende da reserva (Vivendo no improviso)"][idx]}</span>
                       <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
                         answers.q1 === option ? 'bg-teal-500 border-teal-400 text-white' : 'border-slate-700 group-hover:border-teal-600'
                       }`}>
@@ -519,10 +519,10 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">✨ Pergunta respondida com sucesso!</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    Você desbloqueou o Presente 1
+                    🎁 PRESENTE 1 DESBLOQUEADO: Checklist de Bolso Essencial
                   </h2>
                   <p className="text-sm text-slate-300 max-w-sm mx-auto">
-                    Toque abaixo para abrir o seu <strong>Checklist de Bolso</strong> para a troca rápida de hóspedes.
+                    Para quem não pode dar desculpa de "esqueci".
                   </p>
                 </div>
 
@@ -579,12 +579,12 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2.5 bg-slate-950/50 border border-teal-900/60 rounded-2xl p-4">
-                  <p className="text-xs text-slate-300 mb-2 font-medium">Marque os itens conforme realiza na sua rotina:</p>
+                  <p className="text-xs text-slate-300 mb-2 font-medium">Sua rotina não pode depender de memória:</p>
                   {[
-                    "Separar o enxoval limpo.",
-                    "Repor papel higiênico, sabonete e sacos de lixo.",
-                    "Testar a chave ou o código de acesso.",
-                    "Confirmar o horário e as instruções de chegada."
+                    "Enxoval limpo separado (e conferido).",
+                    "Consumo básico (papel, sabonete, lixo) REPONHIDO.",
+                    "Chave/Código TESTADO (não fale \"deveria funcionar\").",
+                    "Horário e instruções CONFIRMADOS por escrito."
                   ].map((item, idx) => (
                     <label 
                       key={idx}
@@ -612,7 +612,7 @@ export default function App() {
                   }}
                   className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
                 >
-                  <span>Continuar missão</span>
+                  <span>Continuar Missão</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
@@ -624,7 +624,7 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-teal-400 tracking-wider uppercase">Passo 2 de 3</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    Quem costuma deixar o imóvel pronto?
+                    <span className="block mb-2">Passo 2: Quem está pagando o preço do seu desorganização?</span>Quem deixa o imóvel pronto?
                   </h2>
                 </div>
 
@@ -647,7 +647,7 @@ export default function App() {
                           : 'bg-slate-950/40 border-teal-900/60 hover:border-teal-700 text-slate-200 hover:bg-slate-900/80'
                       }`}
                     >
-                      <span className="font-medium text-sm sm:text-base">{option}</span>
+                      <span className="font-medium text-sm sm:text-base">{["Eu faço tudo (Estou exausto e cobrando caro por isso)","Limpeza/Equipe (Eles erram e eu respondo)","A gente divide (Ninguém assume a responsabilidade final)"][idx]}</span>
                       <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
                         answers.q2 === option ? 'bg-teal-500 border-teal-400 text-white' : 'border-slate-700 group-hover:border-teal-600'
                       }`}>
@@ -665,10 +665,10 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-teal-400 tracking-wider uppercase">✨ Segunda etapa concluída!</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    Você desbloqueou o Presente 2
+                    ✨ ETAPA CONCLUÍDA. VOCÊ ACABOU DE DESBLOQUEAR O PRESENTE 2.
                   </h2>
                   <p className="text-sm text-slate-300 max-w-sm mx-auto">
-                    Toque abaixo para abrir o seu bônus de <strong>Mensagens Prontas para WhatsApp</strong>.
+                    Pare de digitar "Oi, tudo bem?" para cada hóspede.
                   </p>
                 </div>
 
@@ -704,8 +704,8 @@ export default function App() {
                       <Gift className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-white">Presente 2 Aberto!</h3>
-                      <p className="text-xs text-teal-300/90">Mensagem Pronta para WhatsApp</p>
+                      <h3 className="text-base font-bold text-white">🎁 MENSAGENS PRONTAS PARA WHATSAPP (Copy &amp; Paste)</h3>
+                      <p className="text-xs text-teal-300/90">Elimine a ansiedade do "será que ele entendeu?"</p>
                     </div>
                   </div>
                   <span className="text-xs bg-teal-900/80 text-teal-200 px-2.5 py-1 rounded-full border border-teal-700/50 font-medium">2 de 2 abertos</span>
@@ -728,7 +728,7 @@ export default function App() {
                       <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-700/50">WhatsApp</span>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-200 font-mono leading-relaxed pt-2">
-                      {whatsappText}
+                      Modelo Desbloqueado: &quot;{whatsappText}&quot;
                     </p>
                   </div>
 
@@ -751,7 +751,7 @@ export default function App() {
                     ) : (
                       <>
                         <Copy className="w-4 h-4" />
-                        <span>Copiar mensagem</span>
+                        <span>Copiar Mensagem Agora</span>
                       </>
                     )}
                   </button>
@@ -764,7 +764,7 @@ export default function App() {
                   }}
                   className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 transition-all flex items-center justify-center gap-2 text-base"
                 >
-                  <span>Ir para a última missão</span>
+                  <span>Ir para a Última Missão</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
@@ -776,7 +776,7 @@ export default function App() {
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-teal-400 tracking-wider uppercase">Passo 3 de 3 · Final</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white">
-                    O que mais dá trabalho na troca de hóspedes?
+                    <span className="block mb-2">Passo 3: Onde você está sangrando dinheiro?</span>O que mais dá trabalho (e dor de cabeça) na troca?
                   </h2>
                 </div>
 
@@ -799,7 +799,7 @@ export default function App() {
                           : 'bg-slate-950/40 border-teal-900/60 hover:border-teal-700 text-slate-200 hover:bg-slate-900/80'
                       }`}
                     >
-                      <span className="font-medium text-sm sm:text-base">{option}</span>
+                      <span className="font-medium text-sm sm:text-base">{["Limpeza e Conferência (Sujeira e itens quebrados)","Reposição de Itens (Comprar sempre na correria)","Mensagens e Instruções (Hóspede perdido no check-in)"][idx]}</span>
                       <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
                         answers.q3 === option ? 'bg-teal-500 border-teal-400 text-white' : 'border-slate-700 group-hover:border-teal-600'
                       }`}>
@@ -821,8 +821,8 @@ export default function App() {
                   <section className="text-center space-y-4">
                     <div className="flex justify-between text-xs font-bold text-emerald-300"><span>100% concluído</span><span>3 de 3 perguntas</span></div>
                     <div className="h-2.5 bg-emerald-400 rounded-full" role="progressbar" aria-label="Progresso" aria-valuenow={100} aria-valuemin={0} aria-valuemax={100}/>
-                    <h2 className="text-2xl sm:text-4xl font-black text-white">🎉 Parabéns! Você concluiu o desafio!</h2>
-                    <p className="text-slate-200">Seus dois presentes já foram desbloqueados. Mas temos mais uma surpresa para você!</p>
+                    <h2 className="text-2xl sm:text-4xl font-black text-white">🏆 100% CONCLUÍDO. VOCÊ VIU O PROBLEMA. AGORA VEA A SOLUÇÃO.</h2>
+                    <p className="text-slate-200">Você respondeu 3 perguntas e descobriu onde está perdendo tempo e dinheiro. Mas isso é só a ponta do iceberg.</p><p>O Kit Gratuito resolve o sintoma. O Kit Completo resolve a doença.</p><p className="font-bold">Seus Desbloqueios Atuais:</p>
                     <div className="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
                       {[{id:1,title:'Checklist de Bolso',img:'checklist'},{id:2,title:'Mensagens Prontas para WhatsApp',img:'whatsapp'},{id:3,title:'Guia da Hospedagem 5 Estrelas',img:'guia-5-estrelas'}].map(g => (
                         <article key={g.id} className={`min-w-0 flex flex-col rounded-xl border p-2 sm:p-3 ${g.id===3 ? 'border-amber-400/70 bg-amber-950/30' : 'border-teal-700 bg-teal-950/70'}`}>
@@ -833,8 +833,8 @@ export default function App() {
                         </article>
                       ))}
                     </div>
-                    <a href="/presentes" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm"><Download className="w-4 h-4"/> Baixar meus presentes gratuitos</a>
-                    <details className="text-xs text-teal-200 border border-teal-800 rounded-xl p-3"><summary className="cursor-pointer font-semibold">Ver resumo visual da sua conquista</summary><img src="/assets/conclusao.webp" alt="Arte da conclusão do desafio e dos três presentes" className="w-full h-auto mt-3" loading="lazy" decoding="async"/><p className="mt-2 text-slate-400">Ilustração do pacote; utilize os botões da página para continuar.</p></details>
+                    <a href="/presentes" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-emerald-300 font-bold text-sm"><Download className="w-4 h-4"/> Baixar Meus Presentes Gratuitos</a>
+                    <details className="text-xs text-teal-200 border border-teal-800 rounded-xl p-3"><summary className="cursor-pointer font-semibold">Ver Resumo Visual da Minha Conquista</summary><img src="/assets/conclusao.webp" alt="Arte da conclusão do desafio e dos três presentes" className="w-full h-auto mt-3" loading="lazy" decoding="async"/><p className="mt-2 text-slate-400">Ilustração do pacote; utilize os botões da página para continuar.</p></details>
                   </section>
 
                   {/* Personalized advice & Material highlight */}
@@ -871,31 +871,31 @@ export default function App() {
                   </div>
 
                   <section className="space-y-3 text-center py-3">
-                    <h2 className="text-2xl sm:text-3xl font-black leading-tight">Seu próximo hóspede não quer saber se você teve tempo de preparar o imóvel.</h2>
-                    <p className="text-slate-200">Ele espera encontrar tudo limpo, organizado e funcionando perfeitamente.</p>
-                    <p className="text-slate-300 text-sm">Uma toalha esquecida, uma senha errada ou um chuveiro que ninguém testou podem virar reclamação, retrabalho e uma avaliação negativa. Quando a janela entre reservas é curta, depender da memória custa tempo.</p>
-                    <p className="font-bold text-amber-300">Chega de preparar tudo na correria. Tenha um padrão para cada troca.</p>
+                    <h2 className="text-2xl sm:text-3xl font-black leading-tight">⚠️ O Diagnóstico Brutal: Você Está Operando no Improviso</h2>
+                    <p className="text-slate-200">Se você marcou "Mais de 3 horas" ou "Limpeza/Reposição": Você está desperdiçando margem de lucro em tarefas manuais e repetitivas.</p><p>O foco principal da sua falha atual: REPOSIÇÃO E PADRÃO.</p><p>A realidade crua: Seu próximo hóspede não se importa com o seu cansaço. Ele não se importa se você teve pressa. Ele quer:</p>
+                    <p className="text-slate-300 text-sm">Toalha limpa (não aquela com cheiro de mofo).<br />Wi-Fi funcionando (não "está instável hoje").<br />Chuveiro quente (não frio porque ninguém testou).</p><p>Uma toalha esquecida vira review de 2 estrelas. Um erro de senha vira hóspede dormindo no sofá. Depender da memória é um erro de R$ 500 por noite.</p>
+                    <p className="font-bold text-amber-300">Chega de preparar tudo na correria. Tenha um padrão inquebrável para cada troca.</p>
                   </section>
                   <section className="rounded-2xl bg-teal-950/60 border border-teal-700 p-4 sm:p-6 space-y-4 text-center">
-                    <h2 className="text-2xl font-black">Conheça o Kit do Anfitrião</h2>
+                    <h2 className="text-2xl font-black">📦 Conheça o KIT DO ANFITRIÃO PRO</h2><p className="font-bold">Do Caos ao Controle Total.</p>
                     <img src="/assets/kit-completo.webp" alt="Mockup ilustrativo do kit completo" loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl"/>
-                    <p className="text-sm text-slate-300">Organize a troca de hóspedes com materiais práticos, do preparo à conferência final.</p>
-                    <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['PDF imprimível completo','Modelos editáveis no navegador','Checklist por cômodo','Ficha de conferência e WhatsApp'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
+                    <p className="text-sm text-slate-300">Mockup Ilustrativo do Kit Completo Organize a operação, elimine erros e suba o preço da sua diária.</p><p className="font-bold">O que está dentro:</p>
+                    <div className="grid sm:grid-cols-2 gap-2 text-left text-sm">{['📄 PDF Imprimível Completo: Para a parede da cozinha ou tablet.','📝 Modelos Editáveis: Personalize para o SEU imóvel.','🚪 Checklist por Cômodo: Quarto a Quarto, Item a Item.','📱 Ficha de Conferência + WhatsApp: Comunicação profissional.'].map(item=><div key={item} className="flex items-center gap-2 bg-slate-950/60 rounded-xl p-3"><Check className="w-4 h-4 text-emerald-400 shrink-0"/>{item}</div>)}</div>
                   </section>
                   <section id="bonus" className="scroll-mt-24 rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-amber-950/50 to-teal-950 p-4 sm:p-6 text-center space-y-3">
-                    <span className="inline-flex items-center gap-2 text-amber-300 text-sm font-bold"><Gift className="w-5 h-5"/> E você ainda ganha mais um presente!</span>
-                    <h2 className="text-2xl font-black text-amber-200">Guia da Hospedagem 5 Estrelas</h2>
+                    <span className="inline-flex items-center gap-2 text-amber-300 text-sm font-bold"><Gift className="w-5 h-5"/> E você ainda ganha:</span>
+                    <h2 className="text-2xl font-black text-amber-200">🎁 GUIA DA HOSPEDAGEM 5 ESTRELAS</h2><p>O segredo dos anfitriões Superhost.</p>
                     <img src="/assets/guia-5-estrelas.webp" alt="Capa do guia da hospedagem 5 estrelas" loading="lazy" decoding="async" className="mx-auto w-full max-w-xs rounded-xl"/>
-                    <p className="text-slate-200 text-sm">Descubra detalhes de conforto, conferência e atendimento que ajudam a evitar reclamações e melhorar a experiência do hóspede.</p>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-500/50 px-3 py-2 text-xs font-bold text-amber-200"><Lock className="w-4 h-4"/> Desbloqueado junto com a compra do kit completo</div>
+                    <p className="text-slate-200 text-sm">Descubra os detalhes de conforto e atendimento que evitam reclamações e fazem o hóspede voltar (e indicar).</p>
+                    <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-500/50 px-3 py-2 text-xs font-bold text-amber-200"><Lock className="w-4 h-4"/> (Desbloqueado imediatamente após a compra).</div>
                   </section>
                   <section className="rounded-2xl border border-teal-600 bg-slate-950 p-5 text-center space-y-4">
-                    <h2 className="text-xl font-black">Tudo para organizar suas próximas hospedagens</h2>
-                    <p className="text-xs text-slate-300">Kit completo + Guia da Hospedagem 5 Estrelas incluso</p>
-                    <p className="text-4xl font-black text-amber-300">{money(BASE_PRICE)}</p>
-                    <p className="text-xs text-slate-400">Pagamento único · Sem mensalidade</p>
-                    <button onClick={handleBuyClick} className="w-full bg-emerald-600 hover:bg-emerald-500 rounded-xl py-4 px-3 font-black text-white flex items-center justify-center gap-2"><Lock className="w-5 h-5 shrink-0"/> QUERO DESBLOQUEAR MEU ACESSO COMPLETO</button>
-                    <p className="text-xs text-slate-400 flex justify-center gap-1"><ShieldCheck className="w-4 h-4 text-emerald-400"/> Pagamento pelo Mercado Pago</p>
+                    <h2 className="text-xl font-black">🛑 NÃO DEIXE SUA REPUTAÇÃO NAS MÃOS DA MEMÓRIA</h2>
+                    <p className="text-xs text-slate-300">Tudo para organizar suas próximas hospedagens. Kit Completo + Guia 5 Estrelas Incluso.</p>
+                    <p>De: <del>R 97,00</del> <strong>Por:</strong></p><p className="text-4xl font-black text-amber-300">{money(BASE_PRICE)}</p>
+                    <p className="text-xs text-slate-400">(Pagamento único. Sem mensalidade. Sem dor de cabeça.)</p>
+                    <button onClick={handleBuyClick} className="w-full bg-emerald-600 hover:bg-emerald-500 rounded-xl py-4 px-3 font-black text-white flex items-center justify-center gap-2"><Lock className="w-5 h-5 shrink-0"/> QUERO DESBLOQUEAR MEU ACESSO COMPLETO AGORA</button>
+                    <p className="text-xs text-slate-400 flex justify-center gap-1"><ShieldCheck className="w-4 h-4 text-emerald-400"/> Pagamento seguro via Mercado Pago</p>
                   </section>
 
                   {/* Restart quiz button */}
@@ -924,7 +924,7 @@ export default function App() {
 
       {/* Footer info */}
       <footer className="border-t border-teal-900/60 bg-teal-950/90 py-3 px-4 text-center text-xs text-teal-400/70">
-        <p>Kit do Anfitrião © 2026 · Kit da Troca de Hóspedes para Aluguel por Temporada</p>
+        <p>Kit do Anfitrião © 2026 · A Ferramenta para quem não aceita falhas.</p>
       </footer>
 
       {giftPreview && <div role="dialog" aria-modal="true" aria-label="Presente desbloqueado" className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4"><div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-slate-900 border border-teal-700 rounded-2xl p-5 space-y-4"><div className="flex justify-between items-center"><h2 className="font-bold">{giftPreview===1?'Checklist de Bolso':'Mensagem pronta para WhatsApp'}</h2><button aria-label="Fechar" onClick={()=>setGiftPreview(null)} className="p-2">✕</button></div>{giftPreview===1 ? ['Separar o enxoval limpo.','Repor papel higiênico, sabonete e sacos de lixo.','Testar a chave ou o código de acesso.','Confirmar horário e instruções de chegada.'].map((item,i)=><label key={item} className="flex gap-2 text-sm"><input type="checkbox" checked={!!checkedItems[i]} onChange={()=>toggleCheck(i)}/>{item}</label>) : <><p className="text-sm bg-slate-950 rounded-xl p-3">{whatsappText}</p><button onClick={handleCopyMessage} className="w-full rounded-xl py-3 bg-teal-700 font-bold">{copiedMessage?'Copiado!':'Copiar mensagem'}</button></>}<button onClick={()=>setGiftPreview(null)} className="w-full rounded-xl py-3 border border-teal-600">Voltar à oferta</button></div></div>}
