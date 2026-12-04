@@ -411,11 +411,10 @@ export default function App() {
 
                 <div className="space-y-3">
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
-                    Pare de Arriscar Sua Reputação (E Seu Dinheiro) na Hora da Troca
+                    Sua Reputação Está em Chamas
                   </h2>
                   <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
-                    Sai um hóspede às 11h. O próximo chega às 15h. Você tem 4 horas para limpar, checar, repor e testar tudo. Se errar, a culpa é sua. A 1 estrela é sua. O reembolso é seu bolso.</p><p className="text-slate-300">Este é o seu momento de verdade. Você vai continuar voando às cegas ou vai dominar a operação?</p><p className="font-bold text-teal-300">🚀 Iniciar Agora (Sem Spam, Só Resultado)
-                  </p>
+                    <strong className="block mb-3 text-white">Hóspede saindo? Próximo chegando? Se você errar, paga a conta.</strong>Sai às 11h. Chega às 15h. Você tem 4 horas para limpar, checar, repor e testar. Se esquecer a toalha, se o Wi-Fi cair ou se a senha falhar, a culpa é sua. A 1 estrela é sua. O reembolso sai do seu bolso. O Superhost status desce.</p><p className="text-slate-300">Você está operando no escuro ou no controle?</p>
                 </div>
 
                 {/* Illustrative Preview Box */}
@@ -456,13 +455,13 @@ export default function App() {
                   }}
                   className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-teal-900/40 hover:shadow-teal-800/60 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base group"
                 >
-                  <span>Começar Minha Missão de Sobrevivência</span>
+                  <span>Iniciar Diagnóstico de Emergência</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <p className="text-[11px] text-slate-400 flex items-center justify-center gap-1.5 pt-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
-                  Sem cadastro. Sem enrolação.
+                  Sem e-mail. Só resultado.
                 </p>
               </div>
             )}
